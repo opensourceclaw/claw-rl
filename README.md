@@ -63,7 +63,7 @@ print(exporter.export_prometheus())  # Grafana-compatible metrics
 npx clawhub@latest install opensourceclaw-claw-rl
 
 # Install Python package
-pip install git+https://github.com/opensourceclaw/claw-rl.git
+pip3 install git+https://github.com/opensourceclaw/claw-rl.git
 ```
 
 ### Option 2: From GitHub
@@ -72,13 +72,13 @@ pip install git+https://github.com/opensourceclaw/claw-rl.git
 # Clone and install
 git clone https://github.com/opensourceclaw/claw-rl.git
 cd claw-rl
-pip install -e .
+pip3 install -e .
 ```
 
 ### Option 3: Direct pip install
 
 ```bash
-pip install git+https://github.com/opensourceclaw/claw-rl.git
+pip3 install git+https://github.com/opensourceclaw/claw-rl.git
 ```
 
 ## 🚀 Quick Start
@@ -87,7 +87,7 @@ pip install git+https://github.com/opensourceclaw/claw-rl.git
 
 ```bash
 # Install Python package
-pip install git+https://github.com/opensourceclaw/claw-rl.git
+pip3 install git+https://github.com/opensourceclaw/claw-rl.git
 
 # Or via ClawHub
 npx clawhub@latest install opensourceclaw-claw-rl
