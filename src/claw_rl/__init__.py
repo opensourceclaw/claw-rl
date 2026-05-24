@@ -174,6 +174,7 @@ from .decision_path import (
 from .proposer import Proposer, Task, LearningContext, Difficulty
 from .solver import Solver, Solution, Skill, Experience
 from .judge import Judge, Step, Evaluation
+from .skill_library import SkillLibrary, SkillContext, SkillStats
 
 # Observability (v2.1.0)
 from .observability import (
@@ -335,6 +336,7 @@ __all__ = [
     'Proposer', 'Task', 'LearningContext', 'Difficulty',
     'Solver', 'Solution', 'Skill', 'Experience',
     'Judge', 'Step', 'Evaluation',
+    'SkillLibrary', 'SkillContext', 'SkillStats',
 
     # Observability (v2.1.0)
     'LearningMetricsCollector',
