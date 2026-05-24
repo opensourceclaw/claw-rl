@@ -69,3 +69,4 @@ htmlcov/
 dist/
 build/
 *.egg-info/
+tests/integration/__pycache__/
