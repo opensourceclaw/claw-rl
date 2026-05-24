@@ -175,6 +175,8 @@ from .proposer import Proposer, Task, LearningContext, Difficulty
 from .solver import Solver, Solution, Skill, Experience
 from .judge import Judge, Step, Evaluation
 from .skill_library import SkillLibrary, SkillContext, SkillStats
+from .episode import Episode
+from .self_play import Callback, SelfPlayConfig, SelfPlayRL, SelfPlayStats, TrainingResult
 
 # Observability (v2.1.0)
 from .observability import (
@@ -337,6 +339,8 @@ __all__ = [
     'Solver', 'Solution', 'Skill', 'Experience',
     'Judge', 'Step', 'Evaluation',
     'SkillLibrary', 'SkillContext', 'SkillStats',
+    'Episode', 'SelfPlayRL', 'SelfPlayConfig', 'SelfPlayStats',
+    'TrainingResult', 'Callback',
 
     # Observability (v2.1.0)
     'LearningMetricsCollector',
