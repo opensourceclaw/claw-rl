@@ -170,6 +170,11 @@ from .decision_path import (
     DecisionPathAnalyzer,
 )
 
+# Self-Play RL (v3.0.0 Phase 1)
+from .proposer import Proposer, Task, LearningContext, Difficulty
+from .solver import Solver, Solution, Skill, Experience
+from .judge import Judge, Step, Evaluation
+
 # Observability (v2.1.0)
 from .observability import (
     LearningMetricsCollector,
@@ -325,7 +330,12 @@ __all__ = [
     'SimilarPath',
     'AnomalousPath',
     'DecisionPathAnalyzer',
-    
+
+    # Self-Play RL (v3.0.0 Phase 1)
+    'Proposer', 'Task', 'LearningContext', 'Difficulty',
+    'Solver', 'Solution', 'Skill', 'Experience',
+    'Judge', 'Step', 'Evaluation',
+
     # Observability (v2.1.0)
     'LearningMetricsCollector',
     'LearningMetricsExporter',
