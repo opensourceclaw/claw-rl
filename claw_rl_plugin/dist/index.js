@@ -140,7 +140,14 @@ class ClawRLBridge {
             this.pendingRequests.set(id, { resolve, reject });
             // Send request
             const requestStr = JSON.stringify(request) + '\n';
-            this.process.stdin.write(requestStr);
+            try {
+                this.process.stdin.write(requestStr);
+            }
+            catch (writeError) {
+                this.pendingRequests.delete(id);
+                reject(new Error(`Failed to write to bridge: ${writeError.message}`));
+                return;
+            }
             if (this.config.debug) {
                 this.logger.debug(`[claw-rl bridge] → ${requestStr.trim()}`);
             }
@@ -345,9 +352,11 @@ const plugin = {
                 currentSessionId = ctx.sessionKey;
                 try {
                     // Get learned rules
+                    if (!bridge.isReady())
+                        return;
                     const result = await bridge.call('get_rules', {
                         top_k: config.topK,
-                        context: event?.message?.content || '',
+                        context: getTextContent(event?.message?.content),
                     });
                     // Note: session_start hook does not support injection
                     // Rules will be injected via Context Engine assemble()
@@ -366,6 +375,8 @@ const plugin = {
                 // Extract feedback from event
                 const feedbackData = extractFeedbackFromEvent(event);
                 if (feedbackData) {
+                    if (!bridge.isReady())
+                        return;
                     try {
                         await bridge.call('collect_feedback', feedbackData);
                     }
@@ -376,6 +387,8 @@ const plugin = {
             });
             // Process learning at session end
             api.on('session_end', async (event, ctx) => {
+                if (!bridge.isReady())
+                    return;
                 try {
                     await bridge.call('process_learning');
                 }
