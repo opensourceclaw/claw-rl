@@ -157,8 +157,15 @@ class ClawRLBridge {
         const lines = data.toString().split('\n').filter(line => line.trim());
         
         for (const line of lines) {
+          const trimmed = line.trim();
+          // Skip non-JSON lines (diagnostic output, logs, etc.)
+          if (!trimmed.startsWith('{')) {
+            this.logger.debug?.(`[claw-rl bridge] Skipping non-JSON line: ${trimmed.slice(0, 50)}...`);
+            continue;
+          }
+          
           try {
-            const response: JSONRPCResponse = JSON.parse(line);
+            const response: JSONRPCResponse = JSON.parse(trimmed);
             const pending = this.pendingRequests.get(response.id!);
             
             if (pending) {
@@ -201,15 +208,37 @@ class ClawRLBridge {
         reject(err);
       });
       
-      // Initialize bridge
+      // Initialize bridge with timeout handling
+      let initTimeout: NodeJS.Timeout | null = setTimeout(() => {
+        this.logger.warn('[claw-rl bridge] Initialization timeout, attempting ping...');
+        this.call('ping', { _timestamp: Date.now() })
+          .then(() => {
+            this.ready = true;
+            this.logger.info('[claw-rl bridge] Started successfully (late initialization)');
+            resolve();
+          })
+          .catch(() => {
+            this.logger.error('[claw-rl bridge] Late initialization failed');
+            reject(new Error('Bridge initialization timeout'));
+          });
+      }, 10000);
+
       this.call('initialize', { workspace: workspaceDir })
         .then(() => {
+          if (initTimeout) {
+            clearTimeout(initTimeout);
+            initTimeout = null;
+          }
           this.ready = true;
           this.starting = false;
           this.logger.info('[claw-rl bridge] Started successfully');
           resolve();
         })
         .catch((err) => {
+          if (initTimeout) {
+            clearTimeout(initTimeout);
+            initTimeout = null;
+          }
           this.logger.error('[claw-rl bridge] Failed to initialize:', err);
           this.starting = false;
           reject(err);
@@ -239,12 +268,18 @@ class ClawRLBridge {
       
       // Send request
       const requestStr = JSON.stringify(request) + '\n';
-      this.process.stdin.write(requestStr);
-      
-      if (this.config.debug) {
-        this.logger.debug(`[claw-rl bridge] → ${requestStr.trim()}`);
+      try {
+        this.process.stdin.write(requestStr);
+      } catch (writeError) {
+        this.pendingRequests.delete(id);
+        reject(new Error(`Failed to write to bridge: ${(writeError as Error).message}`));
+        return;
       }
-      
+
+      if (this.config.debug) {
+        this.logger.debug?.(`[claw-rl bridge] → ${requestStr.trim()}`);
+      }
+
       // Timeout after 30 seconds
       setTimeout(() => {
         if (this.pendingRequests.has(id)) {
@@ -465,9 +500,10 @@ const plugin: PluginDefinition = {
 
         try {
           // Get learned rules
+          if (!bridge.isReady()) return;
           const result = await bridge.call('get_rules', {
             top_k: config.topK,
-            context: event?.message?.content || '',
+            context: getTextContent(event?.message?.content),
           });
 
           // Note: session_start hook does not support injection
@@ -488,6 +524,7 @@ const plugin: PluginDefinition = {
         const feedbackData = extractFeedbackFromEvent(event);
         
         if (feedbackData) {
+          if (!bridge.isReady()) return;
           try {
             await bridge.call('collect_feedback', feedbackData);
           } catch (error) {
@@ -498,6 +535,7 @@ const plugin: PluginDefinition = {
       
       // Process learning at session end
       api.on('session_end', async (event: any, ctx: any) => {
+        if (!bridge.isReady()) return;
         try {
           await bridge.call('process_learning');
         } catch (error) {
