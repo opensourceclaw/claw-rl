@@ -11,7 +11,7 @@ Reference: ADR-007: Pattern Recognition Engine
 """
 
 from dataclasses import dataclass, field
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 from datetime import datetime, timedelta
 from enum import Enum
 import time
@@ -141,7 +141,7 @@ class TemporalPatternRecognizer:
         Returns:
             List of temporal patterns
         """
-        start_time = time.time()
+        time.time()
         
         # Default to all pattern types
         if pattern_types is None:

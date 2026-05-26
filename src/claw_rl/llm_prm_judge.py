@@ -20,8 +20,6 @@ Falls back to rule-based judge on error.
 """
 
 from typing import Optional, Tuple, Dict
-from pathlib import Path
-import json
 import hashlib
 
 
@@ -125,7 +123,7 @@ Now evaluate:"""
                     if self.cache_enabled:
                         self._cache_result(cache_key if self.cache_enabled else None, result)
                     return result
-            except Exception as e:
+            except Exception:
                 # Log error and fall back
                 pass
         
@@ -220,9 +218,9 @@ Now evaluate:"""
                 score = 0
             else:
                 return None
-        except:
+        except Exception:
             return None
-        
+
         return (score, reason)
     
     def _get_rule_reason(self, reward: int, response: str) -> str:

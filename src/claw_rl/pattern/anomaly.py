@@ -11,7 +11,7 @@ Reference: ADR-007: Pattern Recognition Engine
 """
 
 from dataclasses import dataclass, field
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 from datetime import datetime
 from enum import Enum
 import time
@@ -146,7 +146,7 @@ class AnomalyDetector:
         Returns:
             List of anomaly alerts
         """
-        start_time = time.time()
+        time.time()
         
         # Default to all methods
         if methods is None:

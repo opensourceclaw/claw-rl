@@ -1,7 +1,7 @@
 """claw-rl v2.10.0 - Experience Quality Evaluator."""
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 
 @dataclass

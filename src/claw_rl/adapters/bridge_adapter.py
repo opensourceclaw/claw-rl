@@ -22,7 +22,7 @@ Responsibilities:
 """
 
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from .bridge_base import BaseBridgeStrategy
 

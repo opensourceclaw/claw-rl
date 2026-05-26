@@ -10,7 +10,6 @@ from typing import Optional, List, Dict, Any, Literal
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-import math
 
 from .collector import Feedback
 from .implicit import ImplicitSignal

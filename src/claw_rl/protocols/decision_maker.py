@@ -5,7 +5,7 @@ This protocol defines the interface for making decisions based on
 observations in the learning loop.
 """
 
-from typing import Protocol, Dict, Any, Optional
+from typing import Protocol, Dict, Any
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum

@@ -1,7 +1,7 @@
 """claw-rl v2.10.0 - LoRA Weight Updater."""
 
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 
 @dataclass

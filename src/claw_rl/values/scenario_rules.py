@@ -16,10 +16,9 @@
 Scenario Rules - Scenario Rules
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Dict, List, Optional
-import re
 
 
 class ScenarioType(Enum):

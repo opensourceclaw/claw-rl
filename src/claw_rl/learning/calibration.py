@@ -19,7 +19,7 @@ Learns confidence calibration from prediction vs outcome.
 Improves meta-cognitive accuracy over time.
 """
 
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List
 from dataclasses import dataclass, field
 from datetime import datetime
 import json

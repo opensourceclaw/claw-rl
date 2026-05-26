@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
-from .feedback.binary_rl import BinaryRLJudge, RewardResult
+from .feedback.binary_rl import BinaryRLJudge
 
 
 @dataclass
@@ -122,7 +122,7 @@ class Judge:
         solution_id = getattr(solution, "solution_id", "")
         steps_raw = getattr(solution, "steps", [])
         success = getattr(solution, "success", False)
-        output = getattr(solution, "output", "")
+        getattr(solution, "output", "")
         error = getattr(solution, "error", "")
 
         # Phase 1: Get binary outcome from user feedback or result
