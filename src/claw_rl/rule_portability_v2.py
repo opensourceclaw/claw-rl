@@ -22,21 +22,15 @@ Enhanced export/import capabilities with:
 """
 
 from typing import List, Dict, Any, Optional
-from dataclasses import dataclass
 from pathlib import Path
 from datetime import datetime
-import json
 import logging
 
 # Import from base module
 from .rule_portability import (
     RulePortability,
     ExportedRule,
-    RuleVersion,
-    RuleLineage,
-    RuleMergeStrategy,
     RuleExportResult,
-    RuleImportResult,
 )
 
 logger = logging.getLogger(__name__)

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "claw-rl"
-version = "3.0.0"
+version = "4.0.0"
 description = "claw-rl - Self-Learning Module for Project Neo"
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -60,3 +60,8 @@ addopts = "-v --cov=claw_rl --cov-report=html --cov-report=term-missing"
 [tool.coverage.run]
 branch = true
 source = ["src/claw_rl"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["E402", "F401", "F811"]
+"bridge.py" = ["E402"]
+"dashboard.py" = ["E741"]

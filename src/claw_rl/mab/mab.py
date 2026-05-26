@@ -20,7 +20,7 @@ Provides intelligent strategy selection with exploration/exploitation balance.
 
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import List, Dict, Any, Optional, Callable
+from typing import Dict, Any, Optional
 from enum import Enum
 import random
 import math

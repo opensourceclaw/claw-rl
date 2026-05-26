@@ -570,7 +570,7 @@ class ParameterApplier:
             ]
             
             return True
-        except (json.JSONDecodeError, KeyError, TypeError) as e:
+        except (json.JSONDecodeError, KeyError, TypeError):
             return False
     
     def __repr__(self) -> str:

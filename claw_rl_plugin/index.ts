@@ -160,7 +160,7 @@ class ClawRLBridge {
           const trimmed = line.trim();
           // Skip non-JSON lines (diagnostic output, logs, etc.)
           if (!trimmed.startsWith('{')) {
-            this.logger.debug?.(`[claw-rl bridge] Skipping non-JSON line: ${trimmed.slice(0, 50)}...`);
+            if (this.logger.debug) this.logger.debug(`[claw-rl bridge] Skipping non-JSON line: ${trimmed.slice(0, 50)}...`);
             continue;
           }
           
@@ -277,7 +277,7 @@ class ClawRLBridge {
       }
 
       if (this.config.debug) {
-        this.logger.debug?.(`[claw-rl bridge] → ${requestStr.trim()}`);
+        if (this.logger.debug) this.logger.debug(`[claw-rl bridge] → ${requestStr.trim()}`);
       }
 
       // Timeout after 30 seconds

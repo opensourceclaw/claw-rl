@@ -11,7 +11,7 @@ Reference: ADR-007: Pattern Recognition Engine
 """
 
 from dataclasses import dataclass, field
-from typing import Optional, List, Dict, Any, Tuple, Set
+from typing import Optional, List, Dict, Any
 from enum import Enum
 import time
 from collections import defaultdict
@@ -178,7 +178,7 @@ class ContextualAssociationAnalyzer:
         Returns:
             List of contextual patterns
         """
-        start_time = time.time()
+        time.time()
         
         # Default to all context types
         if context_types is None:

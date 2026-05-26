@@ -16,7 +16,7 @@
 ParetoFront - Pareto 前沿calculate
 """
 
-from typing import List, Dict, Any
+from typing import List, Dict
 from .solution import Solution
 
 

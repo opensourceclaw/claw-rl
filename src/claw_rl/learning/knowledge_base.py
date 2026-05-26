@@ -5,13 +5,12 @@ This module provides a knowledge base for storing, indexing, and managing
 learning rules extracted from the learning process.
 """
 
-from typing import Optional, Dict, Any, List, Tuple
+from typing import Optional, Dict, Any, List
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
 import json
-import hashlib
 import threading
 
 

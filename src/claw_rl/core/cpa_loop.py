@@ -12,8 +12,8 @@ from enum import Enum
 import time
 
 from ..protocols.observer import ObserverProtocol, Observation
-from ..protocols.decision_maker import DecisionMakerProtocol, Decision, DecisionType
-from ..protocols.executor import ExecutorProtocol, ExecutionResult, ExecutionStatus
+from ..protocols.decision_maker import DecisionMakerProtocol, Decision
+from ..protocols.executor import ExecutorProtocol, ExecutionResult
 from ..protocols.signal_adapter import SignalAdapterProtocol, AdaptedSignal
 
 

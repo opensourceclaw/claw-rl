@@ -20,9 +20,7 @@ Provides simple exploration/exploitation balance with configurable epsilon.
 
 from dataclasses import dataclass
 from typing import Optional, Dict, Any
-from datetime import datetime
 import random
-import math
 
 
 class DecayMode:

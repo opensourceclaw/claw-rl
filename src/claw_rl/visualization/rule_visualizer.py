@@ -5,7 +5,7 @@ Rule Visualization Module for claw-rl v2.4.0
 """
 
 from typing import List, Dict, Any, Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 
@@ -177,7 +177,7 @@ class RuleVisualizer:
 
         # Quality summary
         summary = self.get_quality_summary()
-        lines.append(f"\nQuality Summary:")
+        lines.append("\nQuality Summary:")
         lines.append(f"  High:   {summary['high']}")
         lines.append(f"  Medium: {summary['medium']}")
         lines.append(f"  Low:    {summary['low']}")
@@ -185,7 +185,7 @@ class RuleVisualizer:
 
         # Top rules
         top_rules = self.get_top_rules(5)
-        lines.append(f"\nTop 5 Rules by Confidence:")
+        lines.append("\nTop 5 Rules by Confidence:")
         for i, rule in enumerate(top_rules, 1):
             lines.append(f"  {i}. {rule.rule_id}")
             lines.append(f"     Confidence: {rule.confidence:.2f}")

@@ -15,7 +15,6 @@ from enum import Enum
 import time
 import threading
 import concurrent.futures
-import traceback
 import json
 import os
 
@@ -328,7 +327,7 @@ class ActionExecutor:
                 except Exception:
                     pass
         
-        future = self._executor.submit(run_and_callback)
+        self._executor.submit(run_and_callback)
         
         return action.action_id
     
@@ -377,7 +376,7 @@ class ActionExecutor:
             if callable(action.handler):
                 return action.handler(**action.params)
             else:
-                raise ValueError(f"Handler for FUNCTION action must be callable")
+                raise ValueError("Handler for FUNCTION action must be callable")
         
         elif action.action_type == ActionType.SHELL:
             # Shell command execution
@@ -394,7 +393,7 @@ class ActionExecutor:
                     raise Exception(f"Shell command failed: {result.stderr}")
                 return result.stdout
             else:
-                raise ValueError(f"Handler for SHELL action must be string command")
+                raise ValueError("Handler for SHELL action must be string command")
         
         elif action.action_type == ActionType.CUSTOM:
             # Custom action - just pass through

@@ -17,9 +17,8 @@ Rule Generator - 将 Judge 结果convert为结构化规then
 """
 
 import re
-import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 
 
 class JudgeResult:

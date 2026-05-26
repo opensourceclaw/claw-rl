@@ -11,11 +11,10 @@ Reference: ADR-007: Pattern Recognition Engine
 """
 
 from dataclasses import dataclass, field
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Optional, List, Dict, Any
 from enum import Enum
 import time
 from collections import defaultdict
-import hashlib
 
 
 class BehaviorType(Enum):
@@ -154,7 +153,7 @@ class BehavioralPatternClusterer:
         Returns:
             List of behavioral patterns
         """
-        start_time = time.time()
+        time.time()
         
         # Default to all behavior types
         if behavior_types is None:
