@@ -23,14 +23,15 @@ Enhanced LLM-based Process Reward Model Judge with:
 """
 
 from typing import Optional, Tuple, Dict, Any, List
-from dataclasses import dataclass, field
-from pathlib import Path
+from dataclasses import dataclass
 from enum import Enum
 import json
 import hashlib
 import time
-import os
+import logging
 from abc import ABC, abstractmethod
+
+logger = logging.getLogger(__name__)
 
 
 class LLMBackend(Enum):
@@ -155,7 +156,7 @@ class LocalLLMClient(LLMClient):
             import requests
             response = requests.get(f"{self.endpoint}/api/tags", timeout=1)
             return response.status_code == 200
-        except:
+        except Exception:
             return False
     
     async def complete(self, prompt: str, **kwargs) -> str:
@@ -373,7 +374,7 @@ JSON Response:"""
                         self._cache_result(cache_key, llm_result)
                         self._metrics['llm_calls'] += 1
                         return llm_result
-                except Exception as e:
+                except Exception:
                     self._metrics['errors'] += 1
         
         # 4. Fallback to rule-based
@@ -426,7 +427,7 @@ JSON Response:"""
             
             # Try to get running loop first
             try:
-                loop = asyncio.get_running_loop()
+                asyncio.get_running_loop()
                 # We're in an async context, need to run in executor or use asyncio.run
                 # For safety, create new thread with new event loop
                 import concurrent.futures

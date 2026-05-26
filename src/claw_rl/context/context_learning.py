@@ -19,7 +19,7 @@ Learns from decision context (time, emotion, situation, etc.).
 Enables pattern recognition based on context.
 """
 
-from typing import Dict, List, Optional, Any, Set
+from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field
 from datetime import datetime
 import json

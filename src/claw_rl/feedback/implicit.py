@@ -5,11 +5,10 @@ This module infers implicit feedback signals from user behavior patterns,
 such as response time, retry actions, and session context.
 """
 
-from typing import Optional, List, Dict, Any, Literal
+from typing import Optional, List, Dict, Any
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from enum import Enum
-import math
 
 
 class ImplicitSignalType(Enum):

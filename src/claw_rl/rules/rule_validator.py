@@ -84,7 +84,7 @@ class RuleValidator:
         # validateconfidence
         if 'confidence' in rule:
             if not (0 <= rule['confidence'] <= 1):
-                errors.append(f"Confidence must be between 0 and 1")
+                errors.append("Confidence must be between 0 and 1")
 
         return len(errors) == 0, errors
 

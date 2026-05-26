@@ -6,18 +6,13 @@ Note: This adapter works with OpenClaw Gateway events and does NOT
 depend on neoclaw, maintaining framework independence per ADR-008.
 """
 
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any
 from datetime import datetime
-import uuid
 
 from ..protocols.observer import Observation
-from ..protocols.decision_maker import Decision, DecisionType
-from ..protocols.executor import ExecutionResult, ExecutionStatus
 from ..protocols.signal_adapter import AdaptedSignal, SignalType
 from .base_adapter import (
     BaseObserverAdapter,
-    BaseDecisionMakerAdapter,
-    BaseExecutorAdapter,
     BaseSignalAdapter,
 )
 

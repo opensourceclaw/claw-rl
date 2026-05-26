@@ -5,16 +5,16 @@ This module optimizes learning strategies based on collected feedback.
 Uses feedback signals to adjust strategy parameters and improve performance.
 """
 
-from typing import Optional, List, Dict, Any, Literal
+from typing import Optional, List, Dict, Any
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from enum import Enum
 import json
 import os
 
 from ..feedback.collector import Feedback
 from ..feedback.implicit import ImplicitSignal
-from ..feedback.signal_fusion import FusedSignal, SignalFusion
+from ..feedback.signal_fusion import SignalFusion
 
 
 # Constants

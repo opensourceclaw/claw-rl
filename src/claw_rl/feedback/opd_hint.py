@@ -169,7 +169,7 @@ class OPDHintExtractor:
             if redo_kw in feedback:
                 return OPDHint(
                     hint_type='should',
-                    content=f"需要重新执行此操作",
+                    content="需要重新执行此操作",
                     priority=5,
                     confidence=0.95
                 )

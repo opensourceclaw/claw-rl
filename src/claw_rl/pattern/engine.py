@@ -12,16 +12,16 @@ Reference: ADR-007: Pattern Recognition Engine
 """
 
 from dataclasses import dataclass, field
-from typing import Optional, List, Dict, Any, Set
+from typing import Optional, List, Dict, Any
 from enum import Enum
 from datetime import datetime
 import time
 
 # Import sub-components
-from .temporal import TemporalPatternRecognizer, TemporalPatternType
-from .behavioral import BehavioralPatternClusterer, BehaviorType
-from .contextual import ContextualAssociationAnalyzer, ContextType
-from .anomaly import AnomalyDetector, AnomalySeverity
+from .temporal import TemporalPatternRecognizer
+from .behavioral import BehavioralPatternClusterer
+from .contextual import ContextualAssociationAnalyzer
+from .anomaly import AnomalyDetector
 
 
 class PatternType(Enum):

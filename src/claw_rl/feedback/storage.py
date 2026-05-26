@@ -7,11 +7,10 @@ supporting both in-memory and file-based persistence.
 
 import json
 from typing import Optional, List, Dict, Any
-from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 
-from .collector import Feedback, FeedbackType, FeedbackSource
+from .collector import Feedback
 
 
 class FeedbackStorage:

@@ -2,6 +2,37 @@
 
 All notable changes to claw-rl will be documented in this file.
 
+## [4.0.0] - 2026-05-26
+
+### Added
+
+- **ProcessRewardModel (PRM)**: Step-level reward scoring
+  - StepEvaluator: Score each reasoning step (0-1) with confidence
+  - TrajectoryScorer: Aggregate step scores (average/min/product/weighted)
+  - FeedbackGenerator: Generate actionable improvement feedback
+
+- **OnlineLearner (TT-SI)**: Continuous online learning without forgetting
+  - OnlineUpdater: Incremental update from new experiences
+  - ExperienceBuffer: Prioritized replay ring buffer (configurable capacity)
+  - EWC (Elastic Weight Consolidation): Prevent catastrophic forgetting
+  - Thread-safe concurrent read/write
+
+- **C2Integration**: Metacognitive learning control via claw-cog
+  - C2Bridge: Receive confidence/anomaly signals from claw-cog Governance
+  - AdaptiveLearningRate: Auto-adjust based on C2 confidence
+  - SafetyGate: Block unsafe learning adjustments
+  - Graceful degradation when claw-cog unavailable
+
+### Tests
+
+- 38 new tests (13 PRM + 12 Online + 10 C2 + 3 Integration)
+- All existing tests pass with zero regressions
+
+### Dependencies
+
+- claw-cog >= v3.1.0 (optional, for C2 integration)
+- claw-mem >= v3.2.0 (optional)
+
 ## [3.0.0] - 2026-05-24
 
 ### Added

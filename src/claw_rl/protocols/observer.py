@@ -5,7 +5,7 @@ This protocol defines the interface for collecting observations
 from the learning environment.
 """
 
-from typing import Protocol, Dict, Any, Optional
+from typing import Protocol, Dict, Any
 from dataclasses import dataclass
 from datetime import datetime
 

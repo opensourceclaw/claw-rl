@@ -22,7 +22,7 @@ Framework-agnostic: Works with any agent system.
 from dataclasses import dataclass, field
 from typing import Optional, List, Dict
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 
 
@@ -249,10 +249,8 @@ class AgentSignalCollector:
             List[AgentSignal]: Filtered signals
         """
         signals = []
-        cutoff = datetime.now() - timedelta(days=days) if 'timedelta' in dir() else None
-        
-        from datetime import timedelta
         cutoff = datetime.now() - timedelta(days=days)
+
         
         # Read signals from files
         for signals_file in sorted(self.signals_dir.glob('*.jsonl'), reverse=True):

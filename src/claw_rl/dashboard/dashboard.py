@@ -17,11 +17,9 @@ Learning Observability Dashboard
 Web-based dashboard for visualizing claw-rl learning metrics
 """
 
-import os
-import json
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, Tuple
 
 # Optional Flask import
 try:

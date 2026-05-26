@@ -565,41 +565,41 @@ class LearningEvaluation:
         
         # Markdown format
         lines = [
-            f"# Learning Effectiveness Report",
-            f"",
+            "# Learning Effectiveness Report",
+            "",
             f"**Evaluation ID:** {result.evaluation_id}",
             f"**Period:** {result.period_start} to {result.period_end}",
-            f"",
-            f"## Overall Assessment",
-            f"",
+            "",
+            "## Overall Assessment",
+            "",
             f"- **Overall Score:** {result.overall_score:.1%}",
             f"- **Trend:** {result.overall_trend}",
             f"- **ROI:** {result.roi_percentage:.1f}%",
-            f"",
-            f"## Metrics Summary",
-            f"",
+            "",
+            "## Metrics Summary",
+            "",
         ]
         
         for metric_type, summary in result.metrics.items():
             lines.extend([
                 f"### {metric_type.capitalize()}",
-                f"",
+                "",
                 f"- **Mean:** {summary.mean:.2f}",
                 f"- **Std Dev:** {summary.std_dev:.2f}",
                 f"- **Range:** {summary.min_value:.2f} - {summary.max_value:.2f}",
                 f"- **Trend:** {summary.trend} ({summary.improvement_rate:+.1f}%)",
                 f"- **Data Points:** {summary.count}",
-                f"",
+                "",
             ])
         
         lines.extend([
-            f"## ROI Metrics",
-            f"",
+            "## ROI Metrics",
+            "",
             f"- **Cost Savings:** ${result.cost_savings:.2f}",
             f"- **Time Savings:** {result.time_savings_hours:.1f} hours",
-            f"",
-            f"## Recommendations",
-            f"",
+            "",
+            "## Recommendations",
+            "",
         ])
         
         for i, rec in enumerate(result.recommendations, 1):

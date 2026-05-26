@@ -484,13 +484,10 @@ class FeedbackCollector:
         if "if" in text and ("then" in text or "then" in text):
             if_pos = text.find("if")
             then_pos = -1
-            then_word = ""
             if "then" in text:
                 then_pos = text.find("then", if_pos + 2)
-                then_word = "then"
             elif "then" in text:
                 then_pos = text.find("then", if_pos + 2)
-                then_word = "then"
             
             if if_pos >= 0 and then_pos > if_pos:
                 condition = text[if_pos+2:then_pos].strip()

@@ -5,16 +5,14 @@ This module provides automatic rule extraction from learning experiences,
 rule validation, deployment, and effect monitoring.
 """
 
-from typing import Optional, Dict, Any, List, Tuple, Callable
+from typing import Optional, Dict, Any, List, Tuple
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
 import json
-import re
-import math
 
-from .knowledge_base import KnowledgeBase, LearningRule, RuleStatus, RulePriority
+from .knowledge_base import KnowledgeBase, LearningRule, RuleStatus
 
 
 class RuleExtractionStrategy(Enum):

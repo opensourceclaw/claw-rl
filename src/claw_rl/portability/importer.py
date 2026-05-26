@@ -18,7 +18,7 @@ Rule Importer - 规thenimport器
 
 import json
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 from pathlib import Path
 
 try:

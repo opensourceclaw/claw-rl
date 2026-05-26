@@ -299,7 +299,7 @@ class ConfigManager:
             return False, error
         
         # Store previous state
-        previous_config = copy.deepcopy(self._config)
+        copy.deepcopy(self._config)
         previous_version = self._current_version
         
         # Apply updates
