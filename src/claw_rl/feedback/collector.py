@@ -123,10 +123,11 @@ class FeedbackCollector:
 
     # Negative text patterns
     NEGATIVE_PATTERNS = [
-        "incorrect", "wrong", "error", "notcorrect", "有问题", "不对", "不好",
+        "incorrect", "wrong", "error", "notcorrect", "有问题", "不对", "不好", "错了",
         "should", "should是", "要", "need",
         "notsatisfied", "notlike", "反对", "disappointed", "not好",
         "don't", "don't", "not",
+        "不要", "别",
         "👎", "❌", "😠",
     ]
     
