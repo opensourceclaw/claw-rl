@@ -114,15 +114,16 @@ class FeedbackCollector:
     
     # Positive text patterns
     POSITIVE_PATTERNS = [
-        "thanks", "thank you", "多谢", "太thank you了",
-        "great", "awesome", "good", "okay", "correct", "对了", "perfect", "satisfied", "like",
+        "thanks", "thank you", "谢谢", "感谢", "多谢", "太thank you了", "太好了",
+        "great", "awesome", "good", "okay", "correct", "对了", "正确", "很好",
+        "perfect", "完美", "satisfied", "满意", "like", "喜欢",
         "continue", "again",
         "👍", "👌", "✅", "😊", "😄",
     ]
-    
+
     # Negative text patterns
     NEGATIVE_PATTERNS = [
-        "incorrect", "wrong", "error", "notcorrect", "有问题",
+        "incorrect", "wrong", "error", "notcorrect", "有问题", "不对", "不好",
         "should", "should是", "要", "need",
         "notsatisfied", "notlike", "反对", "disappointed", "not好",
         "don't", "don't", "not",
@@ -458,43 +459,43 @@ class FeedbackCollector:
         
         text = text.strip()
         
-        # Pattern 1: "should X" → "before operation X"
-        if text.startswith("should"):
-            action = text[2:].strip()
+        # English patterns
+        if text.startswith("should "):
+            action = text[7:].strip()
             if action:
-                return ("should", f"before operation{action}")
-        
-        # Pattern 2: "don't X" → "avoid X"
-        if text.startswith("don't"):
-            action = text[2:].strip()
+                return ("should", f"before operation, {action}")
+        if text.startswith("don't "):
+            action = text[6:].strip()
             if action:
-                return ("should_not", f"avoid{action}")
-        
-        # Pattern 3: "first X 再 Y" → "order:first X 再 Y"
-        if "first" in text and "再" in text:
-            first_idx = text.find("first")
-            again_idx = text.find("再", first_idx + 1)
-            if first_idx >= 0 and again_idx > first_idx:
-                step1 = text[first_idx+1:again_idx].strip()
-                step2 = text[again_idx+1:].strip()
-                if step1 and step2:
-                    return ("sequence", f"order:first{step1}再{step2}")
-        
-        # Pattern 4: "if X,then Y" → "condition:X → Y"
-        if "if" in text and ("then" in text or "then" in text):
-            if_pos = text.find("if")
-            then_pos = -1
-            if "then" in text:
-                then_pos = text.find("then", if_pos + 2)
-            elif "then" in text:
-                then_pos = text.find("then", if_pos + 2)
-            
-            if if_pos >= 0 and then_pos > if_pos:
-                condition = text[if_pos+2:then_pos].strip()
-                action = text[then_pos+1:].strip()
-                if condition and action:
-                    return ("conditional", f"condition:{condition} → {action}")
-        
+                return ("should_not", f"avoid {action}")
+
+        # Chinese patterns
+        for kw in ("应该", "应当是", "应该用"):
+            if text.startswith(kw):
+                remainder = text[len(kw):].strip("。，、 ")
+                if remainder:
+                    return ("should", f"操作前{remainder}")
+        if text.startswith("不要"):
+            remainder = text[2:].strip("。，、 ")
+            if remainder:
+                return ("should_not", f"避免{remainder}")
+        if "先" in text and "再" in text:
+            xian = text.find("先")
+            zai = text.find("再", xian + 1)
+            if xian >= 0 and zai > xian:
+                s1 = text[xian + 1:zai].strip("。，、 ")
+                s2 = text[zai + 1:].strip("。，、 ")
+                if s1 and s2:
+                    return ("sequence", f"顺序: 先{s1} 再{s2}")
+        if ("如果" in text or "假如" in text) and ("则" in text or "就" in text or "那么" in text):
+            ru = text.find("如果") if "如果" in text else text.find("假如")
+            ze_key = max(text.find("则"), text.find("就"), text.find("那么"))
+            if ru >= 0 and ze_key > ru:
+                cond = text[ru + 2:ze_key].strip("。，、 ")
+                act = text[ze_key + 1:].strip("。，、 ")
+                if cond and act:
+                    return ("conditional", f"条件: {cond} → {act}")
+
         return (None, None)
     
     def add_feedback(self, feedback: Feedback) -> None:
