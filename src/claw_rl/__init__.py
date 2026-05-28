@@ -13,10 +13,10 @@ This package provides self-learning capabilities for AI agents:
 - Multi-Armed Bandit: Intelligent strategy selection
 - Rule Portability: Export and import learned rules
 
-Version: 3.0.0
+Version: 4.1.1
 """
 
-__version__ = "3.0.0"
+__version__ = "4.1.1"
 __author__ = "OpenClaw Team"
 
 # Pattern Recognition (Sprint 1)
