@@ -2,6 +2,9 @@
   "id": "claw-rl",
   "name": "claw-rl Self-Improvement System",
   "description": "Reinforcement learning system for OpenClaw agents (Local-First)",
+  "activation": {
+    "onStartup": true
+  },
   "configSchema": {
     "type": "object",
     "properties": {
