@@ -1,6 +1,5 @@
 {
   "id": "claw-rl",
-  "kind": "context-engine",
   "name": "claw-rl Self-Improvement System",
   "description": "Reinforcement learning system for OpenClaw agents (Local-First)",
   "configSchema": {
