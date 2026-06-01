@@ -2,6 +2,40 @@
 
 All notable changes to claw-rl will be documented in this file.
 
+## [5.7.0] - 2026-06-01
+
+### Added
+
+- **Self-Evolution Layer** (TypeScript): Recursive self-improvement
+  - SelfEvolver: evaluates system metrics (explore ratio, meta loss, knowledge coverage), generates improvement proposals with risk assessment
+  - StrategyOptimizer: rule-based parameter tuning (explorationRate, learningRate, ewcLambda, batchSize, adaptationSteps, metaTrainSteps)
+  - CapabilityExpander: MUSE-driven capability gap detection, expansion proposal generation
+  - EvolutionSystem: full orchestrator — review → optimize → gap scan → propose
+
+### Architecture
+
+```
+EvolutionSystem.runCycle(metrics, domains)
+  → SelfEvolver.review(metrics)          ← detect issues
+    → StrategyOptimizer.optimize()        ← tune params
+      → CapabilityExpander.scanGaps()     ← find gaps
+        → CapabilityExpander.proposeExpansion()  ← new targets
+```
+
+### Tests
+
+- 25 new tests in tests/evolution.test.ts
+- Total: 85 tests (4 files), zero regressions
+
+### v5.x Summary
+
+| Phase | Version | Modules | Tests |
+|-------|---------|---------|------|
+| Continual Learning | v5.5.0 | 4 | +26 |
+| Meta-Learning | v5.6.0 | 4 | +25 |
+| Self-Evolution | v5.7.0 | 4 | +25 |
+| **Total** | | **12 modules** | **85 tests** |
+
 ## [5.6.0] - 2026-06-01
 
 ### Added
