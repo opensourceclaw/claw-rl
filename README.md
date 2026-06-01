@@ -2,7 +2,7 @@
 
 Self-Play Reinforcement Learning for OpenClaw.
 
-[![Version](https://img.shields.io/badge/version-5.7.0-blue)](https://github.com/opensourceclaw/claw-rl)
+[![Version](https://img.shields.io/badge/version-5.8.0-blue)](https://github.com/opensourceclaw/claw-rl)
 [![Python](https://img.shields.io/badge/python-3.10+-green)](https://www.python.org/)
 
 ## Features
