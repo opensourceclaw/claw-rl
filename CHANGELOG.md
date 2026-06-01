@@ -2,6 +2,41 @@
 
 All notable changes to claw-rl will be documented in this file.
 
+## [5.8.0] - 2026-06-02
+
+### Added
+
+- **Multi-Task Learning Layer** (TypeScript): Joint multi-task training with shared representations
+  - MultiTaskLearner: hard parameter sharing architecture (shared hidden + per-task heads), joint batch training, shared overlap computation
+  - KnowledgeTransfer: targeted transfer from high-success (>0.7) to low-sample (<10) tasks, transfer strength scaling
+  - TaskRelation: task relationship graph (similar/conflicting/independent), domain clustering, shared representation overlap detection
+  - MultiTaskSystem: full orchestrator — register → train → transfer → relate
+
+### Architecture
+
+```
+MultiTaskSystem.runCycle(batch)
+  → TaskRelation.analyze(tasks)             ← discover relationships
+    → KnowledgeTransfer.proposeTransfer()    ← find transfer opportunities
+      → KnowledgeTransfer.applyTransfer()    ← clone source head to target
+        → MultiTaskLearner.trainBatch()      ← joint training
+```
+
+### Tests
+
+- 24 new tests in tests/multitask.test.ts
+- Total: 109 tests (5 files), zero regressions
+
+### v5.x Complete Summary
+
+| Phase | Version | Modules | Tests |
+|-------|---------|---------|:-----:|
+| Continual Learning | v5.5.0 | 4 | 26 |
+| Meta-Learning | v5.6.0 | 4 | 25 |
+| Self-Evolution | v5.7.0 | 4 | 25 |
+| Multi-Task Learning | v5.8.0 | 4 | 24 |
+| **Total** | | **16 modules** | **109 tests** |
+
 ## [5.7.0] - 2026-06-01
 
 ### Added
