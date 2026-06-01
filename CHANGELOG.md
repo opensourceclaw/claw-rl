@@ -2,6 +2,38 @@
 
 All notable changes to claw-rl will be documented in this file.
 
+## [5.6.0] - 2026-06-01
+
+### Added
+
+- **Meta-Learning Layer** (TypeScript): Gradient-based meta-learning (MAML-inspired)
+  - MetaLearner: 2-layer neural network (input→hidden→output) with ReLU + sigmoid, outer-loop meta-gradient training, seedable PRNG for determinism
+  - FastAdapter: inner-loop few-shot adaptation (< 5 steps convergence), BCL loss, convergence detection
+  - TaskAgnosticLearner: cross-domain shared representation learning via success-weighted feature aggregation
+  - MetaSystem: full orchestrator wiring learner + adapter + agnostic learner
+
+### Architecture
+
+```
+MetaSystem.trainOnBatch(batches)
+  → MetaLearner.metaTrain(batches, steps)
+    → For each task: clone params → inner-loop adapt → evaluate query loss
+      → Meta-gradient update (outer loop)
+
+MetaSystem.adaptToNewTask(taskId, supportSet, domain)
+  → FastAdapter.adapt(supportSet)
+    → TaskAgnosticLearner.computeOverlap(features, domain)
+```
+
+### Tests
+
+- 25 new tests in tests/meta.test.ts
+- Total: 60 tests (3 files), zero regressions
+
+### Dependencies
+
+- Zero external npm dependencies
+
 ## [5.5.0] - 2026-06-01
 
 ### Added
