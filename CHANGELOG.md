@@ -2,6 +2,38 @@
 
 All notable changes to claw-rl will be documented in this file.
 
+## [5.5.0] - 2026-06-01
+
+### Added
+
+- **Continual Learning Layer** (TypeScript): Foundation for lifelong learning
+  - ContinualLearner: task lifecycle management (beginTask → observe → endTask), rolling success rate, per-domain queries
+  - ForgettingPreventer: EWC (Elastic Weight Consolidation) with diagonal Fisher matrix, memory replay buffer (reservoir sampling, 1000 cap)
+  - KnowledgeAccumulator: cross-task knowledge distillation, domain-filtered retrieval, transfer candidate identification
+  - ContinualSystem: full orchestrator wiring learner + forgetting + accumulator
+
+### Architecture
+
+```
+ContinualSystem.processExperience(taskId, taskType, domain, features, success)
+  → ContinualLearner.observe(taskId, success, features)
+    → ForgettingPreventer.updateImportance(taskId, features, success)
+
+ContinualSystem.finalizeTask(taskId)
+  → ContinualLearner.endTask(taskId)
+    → ForgettingPreventer.computeFisher(taskId)
+      → KnowledgeAccumulator.storeKnowledge(taskId, task)
+```
+
+### Tests
+
+- 26 new tests in tests/continual.test.ts
+- Total: 35 tests (2 files), zero regressions
+
+### Dependencies
+
+- Zero external npm dependencies
+
 ## [4.4.0] - 2026-06-01
 
 ### Added
