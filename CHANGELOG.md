@@ -2,6 +2,22 @@
 
 All notable changes to claw-rl will be documented in this file.
 
+## [4.4.0] - 2026-06-01
+
+### Added
+
+- **MUSE Capability Awareness**: Meta-cognitive Understanding of Skill Expertise
+  - CapabilityEstimator: per-domain success rate, confidence scaling, trend detection (improving/stable/declining)
+  - BoundaryDetector: detects insufficient_samples, low_success_rate, within_boundary
+  - HelpSeeker: generates help requests with request_type (guidance/execute/escalate) and suggested_action
+  - MUSE orchestrator: full pipeline evaluate() → estimate → detect → help
+  - Persist/load via JSON round-trip
+
+### Tests
+
+- 22 new tests in tests/test_muse.py
+- Total: 128 tests, zero regressions
+
 ## [4.0.0] - 2026-05-26
 
 ### Added
