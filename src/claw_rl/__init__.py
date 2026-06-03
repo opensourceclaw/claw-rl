@@ -208,6 +208,17 @@ from .distributed import (
     get_learning_sync,
 )
 
+# MUSE — Meta-cognitive Understanding of Skill Expertise (v4.4.0)
+from .muse import (
+    MUSE,
+    CapabilityEstimator,
+    CapabilityEstimate,
+    BoundaryDetector,
+    BoundaryResult,
+    HelpSeeker,
+    HelpRequest,
+)
+
 __all__ = [
     # Version
     '__version__',
@@ -365,4 +376,13 @@ __all__ = [
     'SharedRule',
     'SyncStatus',
     'get_learning_sync',
+
+    # MUSE — Meta-cognitive Understanding of Skill Expertise (v4.4.0)
+    'MUSE',
+    'CapabilityEstimator',
+    'CapabilityEstimate',
+    'BoundaryDetector',
+    'BoundaryResult',
+    'HelpSeeker',
+    'HelpRequest',
 ]

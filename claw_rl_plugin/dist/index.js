@@ -1,179 +1,74 @@
 /**
  * claw-rl Plugin for OpenClaw
  *
- * Architecture: Local-First
- * - TypeScript Plugin spawns Python Bridge process
- * - Communication via stdio JSON-RPC
- * - Zero network overhead
- * - Minimal latency (<10ms)
+ * Architecture: Direct TypeScript (no Python subprocess)
+ * - Plugin imports RuleEngine, ThompsonSampling, EpsilonGreedy directly
+ * - Zero subprocess overhead
+ * - Minimal latency
  *
  * @packageDocumentation
  */
-import { spawn } from 'child_process';
-import * as path from 'path';
+import { RuleEngine } from '../dist/rules/rule_engine';
 // ============================================================================
-// ClawRLBridge - Python Bridge Client
+// TsBridge — direct RuleEngine wrapper (replaces Python subprocess)
 // ============================================================================
 /**
- * Bridge client for communicating with Python Bridge
+ * Bridge that wraps the TS RuleEngine directly, mapping method names
+ * to the corresponding RuleEngine operations.
  */
-class ClawRLBridge {
-    config;
-    process = null;
-    requestId = 0;
-    pendingRequests = new Map();
-    ready = false;
-    starting = false;
-    logger;
+class TsBridge {
+    _engine;
+    _ready = false;
+    _logger;
     constructor(config, logger) {
-        this.config = config;
-        this.logger = logger;
+        this._logger = logger;
+        this._engine = new RuleEngine();
+        this._ready = true;
+        logger.info('[claw-rl TS] v5.0.0 initialized (no Python subprocess)');
     }
-    /**
-     * Check if bridge is ready
-     */
     isReady() {
-        return this.ready;
+        return this._ready;
     }
-    /**
-     * Start the bridge
-     */
     async start() {
-        if (this.process || this.starting) {
-            return;
-        }
-        this.starting = true;
-        return new Promise((resolve, reject) => {
-            const pythonPath = this.config.pythonPath || 'python3';
-            const bridgeModule = 'claw_rl.bridge'; // Module name, not path
-            if (this.config.debug) {
-                this.logger.info(`[claw-rl bridge] Starting with ${pythonPath} -m ${bridgeModule}`);
-            }
-            // Set PYTHONPATH to include src directory
-            const workspaceDir = this.config.workspaceDir || process.cwd();
-            const srcDir = path.join(workspaceDir, 'src');
-            // Spawn Python Bridge process with separate arguments
-            this.process = spawn(pythonPath, ['-m', bridgeModule], {
-                stdio: ['pipe', 'pipe', 'pipe'],
-                cwd: workspaceDir,
-                env: {
-                    ...process.env,
-                    PYTHONPATH: srcDir,
-                    CLAW_RL_SILENT: '1',
-                },
-            });
-            // Handle stdout (responses)
-            this.process.stdout?.on('data', (data) => {
-                const lines = data.toString().split('\n').filter(line => line.trim());
-                for (const line of lines) {
-                    try {
-                        const response = JSON.parse(line);
-                        const pending = this.pendingRequests.get(response.id);
-                        if (pending) {
-                            this.pendingRequests.delete(response.id);
-                            if (response.error) {
-                                pending.reject(new Error(response.error.message));
-                            }
-                            else {
-                                pending.resolve(response.result);
-                            }
-                        }
-                    }
-                    catch (e) {
-                        this.logger.error('[claw-rl bridge] Failed to parse response:', e);
-                    }
-                }
-            });
-            // Handle stderr (logs)
-            this.process.stderr?.on('data', (data) => {
-                const msg = data.toString().trim();
-                if (msg) {
-                    this.logger.info(`[claw-rl bridge] ${msg}`);
-                }
-            });
-            // Handle process exit
-            this.process.on('exit', (code) => {
-                this.logger.info(`[claw-rl bridge] exited with code ${code}`);
-                this.process = null;
-                this.ready = false;
-                this.starting = false;
-            });
-            // Handle process error
-            this.process.on('error', (err) => {
-                this.logger.error('[claw-rl bridge] Process error:', err);
-                this.process = null;
-                this.ready = false;
-                this.starting = false;
-                reject(err);
-            });
-            // Initialize bridge
-            this.call('initialize', { workspace: workspaceDir })
-                .then(() => {
-                this.ready = true;
-                this.starting = false;
-                this.logger.info('[claw-rl bridge] Started successfully');
-                resolve();
-            })
-                .catch((err) => {
-                this.logger.error('[claw-rl bridge] Failed to initialize:', err);
-                this.starting = false;
-                reject(err);
-            });
-        });
+        this._ready = true;
+    }
+    async stop() {
+        this._ready = false;
     }
     /**
-     * Call a method on the bridge
+     * Dispatch a method call to the appropriate RuleEngine operation.
      */
     async call(method, params) {
-        return new Promise((resolve, reject) => {
-            if (!this.process || !this.process.stdin) {
-                reject(new Error('Bridge not started'));
-                return;
+        switch (method) {
+            case 'status':
+            case 'learning_status':
+                return this._engine.state;
+            case 'collect_feedback': {
+                const fb = params?.feedback || 'unknown';
+                const feedback = {
+                    task: typeof params?.context?.message?.content === 'string'
+                        ? params.context.message.content
+                        : params?.context?.task || fb,
+                    result: fb,
+                    success: fb === 'positive',
+                    tool: params?.context?.tool,
+                };
+                this._engine.collectFeedback(feedback);
+                return { status: 'ok' };
             }
-            const id = ++this.requestId;
-            const request = {
-                jsonrpc: '2.0',
-                method,
-                params,
-                id,
-            };
-            this.pendingRequests.set(id, { resolve, reject });
-            // Send request
-            const requestStr = JSON.stringify(request) + '\n';
-            try {
-                this.process.stdin.write(requestStr);
+            case 'get_rules':
+            case 'get_learned_rules': {
+                const rules = this._engine.getLearnedRules(params?.top_k || params?.topK || 10, params?.context ? { context: params.context } : undefined);
+                return { rules };
             }
-            catch (writeError) {
-                this.pendingRequests.delete(id);
-                reject(new Error(`Failed to write to bridge: ${writeError.message}`));
-                return;
-            }
-            if (this.config.debug) {
-                this.logger.debug(`[claw-rl bridge] → ${requestStr.trim()}`);
-            }
-            // Timeout after 30 seconds
-            setTimeout(() => {
-                if (this.pendingRequests.has(id)) {
-                    this.pendingRequests.delete(id);
-                    reject(new Error(`Timeout waiting for response to ${method}`));
-                }
-            }, 30000);
-        });
-    }
-    /**
-     * Stop the bridge
-     */
-    async stop() {
-        if (this.process) {
-            try {
-                await this.call('shutdown');
-            }
-            catch (e) {
-                // Ignore shutdown errors
-            }
-            this.process.kill();
-            this.process = null;
-            this.ready = false;
+            case 'process_learning':
+                return { status: 'ok', message: 'Learning is inline; no batch processing needed' };
+            case 'initialize':
+            case 'ping':
+            case 'shutdown':
+                return { status: 'ok' };
+            default:
+                return { status: 'not_available', message: `Method '${method}' is not available in direct TS mode` };
         }
     }
 }
@@ -199,20 +94,17 @@ function getTextContent(content) {
  * Extract feedback from event
  */
 function extractFeedbackFromEvent(event) {
-    // Extract from message content — safely handle string or array content
     if (event?.message?.content) {
         const textContent = getTextContent(event.message.content);
         if (!textContent)
             return null;
         const content = textContent.toLowerCase();
-        // Explicit feedback
-        if (content.includes('👍') || content.includes('good') || content.includes('thanks')) {
+        if (content.includes('\u{1F44D}') || content.includes('good') || content.includes('thanks')) {
             return { feedback: 'positive', context: event };
         }
-        if (content.includes('👎') || content.includes('bad') || content.includes('wrong')) {
+        if (content.includes('\u{1F44E}') || content.includes('bad') || content.includes('wrong')) {
             return { feedback: 'negative', context: event };
         }
-        // Implicit feedback (correction)
         if (content.includes('no,') || content.includes('actually,') || content.includes('instead,')) {
             return { feedback: 'correction', context: event };
         }
@@ -240,14 +132,12 @@ function formatRulesForInjection(rules) {
 const plugin = {
     id: 'claw-rl',
     name: 'claw-rl Self-Improvement System',
-    description: 'Reinforcement learning system for OpenClaw agents (Local-First)',
-    version: '2.0.0',
+    description: 'Reinforcement learning system for OpenClaw agents (Direct TypeScript)',
+    version: '5.0.0',
     kind: 'context-engine',
     configSchema: {
         type: 'object',
         properties: {
-            pythonPath: { type: 'string' },
-            bridgePath: { type: 'string' },
             workspaceDir: { type: 'string' },
             autoInject: { type: 'boolean', default: true },
             autoLearn: { type: 'boolean', default: true },
@@ -257,15 +147,13 @@ const plugin = {
     },
     register(api) {
         const config = {
-            pythonPath: api.pluginConfig?.pythonPath,
-            bridgePath: api.pluginConfig?.bridgePath,
             workspaceDir: api.pluginConfig?.workspaceDir || api.config?.workspaceDir,
             autoInject: api.pluginConfig?.autoInject ?? true,
             autoLearn: api.pluginConfig?.autoLearn ?? true,
             topK: api.pluginConfig?.topK ?? 10,
             debug: api.pluginConfig?.debug ?? false,
         };
-        const bridge = new ClawRLBridge(config, api.logger);
+        const bridge = new TsBridge(config, api.logger);
         let currentSessionId;
         // ========================================================================
         // Register Tools
@@ -283,7 +171,7 @@ const plugin = {
                     return { error: 'Bridge not initialized' };
                 }
                 try {
-                    const result = await bridge.call('status');
+                    const result = await bridge.call('learning_status');
                     return result;
                 }
                 catch (error) {
@@ -334,7 +222,7 @@ const plugin = {
                     return { error: 'Bridge not initialized' };
                 }
                 try {
-                    const result = await bridge.call('get_rules', params);
+                    const result = await bridge.call('get_learned_rules', params);
                     return result;
                 }
                 catch (error) {
@@ -351,15 +239,12 @@ const plugin = {
             api.on('session_start', async (event, ctx) => {
                 currentSessionId = ctx.sessionKey;
                 try {
-                    // Get learned rules
                     if (!bridge.isReady())
                         return;
                     const result = await bridge.call('get_rules', {
                         top_k: config.topK,
                         context: getTextContent(event?.message?.content),
                     });
-                    // Note: session_start hook does not support injection
-                    // Rules will be injected via Context Engine assemble()
                     if (result.rules && result.rules.length > 0) {
                         api.logger.info(`[claw-rl] Loaded ${result.rules.length} rules for session`);
                     }
@@ -372,7 +257,6 @@ const plugin = {
         // Auto-learn: collect feedback after messages
         if (config.autoLearn) {
             api.on('message_received', async (event, ctx) => {
-                // Extract feedback from event
                 const feedbackData = extractFeedbackFromEvent(event);
                 if (feedbackData) {
                     if (!bridge.isReady())
@@ -400,15 +284,13 @@ const plugin = {
         // ========================================================================
         // Lifecycle
         // ========================================================================
-        // Start bridge
         bridge.start().catch((err) => {
             api.logger.error('[claw-rl] Failed to start bridge:', err);
         });
-        // Register service for lifecycle
         api.registerService({
             id: 'claw-rl',
             start: async () => {
-                api.logger.info('[claw-rl] Service started (local-first mode)');
+                api.logger.info('[claw-rl] Service started (direct TS mode)');
             },
             stop: async () => {
                 await bridge.stop();
