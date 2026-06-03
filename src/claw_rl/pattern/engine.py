@@ -23,6 +23,12 @@ from .behavioral import BehavioralPatternClusterer
 from .contextual import ContextualAssociationAnalyzer
 from .anomaly import AnomalyDetector
 
+# claw-mem integration (graceful fallback if not available)
+try:
+    from claw_mem.memory_manager import MemoryManager as ClawMemManager
+except ImportError:
+    ClawMemManager = None
+
 
 class PatternType(Enum):
     """Types of patterns that can be recognized."""
@@ -319,16 +325,37 @@ class PatternRecognitionEngine:
         Returns:
             List of memory dictionaries
         """
-        # TODO: Integrate with claw-mem
-        # For now, return placeholder
+        # Integrate with claw-mem for real memory retrieval
         memories = []
+
+        if ClawMemManager is not None:
+            try:
+                manager = ClawMemManager()
+                for mem_id in memory_ids:
+                    results = manager.search(mem_id, limit=1)
+                    if results:
+                        memories.append({
+                            'id': mem_id,
+                            'content': results[0].get('content', ''),
+                            'timestamp': results[0].get('timestamp', datetime.now()),
+                            'metadata': results[0].get('metadata', {}),
+                            'source': 'claw-mem',
+                        })
+                        continue
+            except Exception:
+                pass
+
+        # Placeholder for IDs not found in claw-mem
         for mem_id in memory_ids:
-            memories.append({
-                'id': mem_id,
-                'content': f"Memory {mem_id}",
-                'timestamp': datetime.now(),
-                'metadata': {}
-            })
+            if not any(m['id'] == mem_id for m in memories):
+                memories.append({
+                    'id': mem_id,
+                    'content': f"Memory {mem_id}",
+                    'timestamp': datetime.now(),
+                    'metadata': {},
+                    'source': 'placeholder',
+                })
+
         return memories
     
     def _recognize_temporal_patterns(self, memories: List[Dict[str, Any]]) -> List[Pattern]:
