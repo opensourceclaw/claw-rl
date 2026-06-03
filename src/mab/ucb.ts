@@ -1,0 +1,2 @@
+/** claw-rl mab ucb */
+import { MABBase } from "./base"; export class UCB extends MABBase { select(): string | null { if (this.arms.length === 0) return null; const totalPulls = this.arms.reduce((s, a) => s + a.pulls, 0) || 1; let best: string | null = null; let bestScore = -Infinity; for (const arm of this.arms) { const avg = arm.pulls > 0 ? arm.rewards / arm.pulls : 0; const ucb = avg + Math.sqrt(2 * Math.log(totalPulls) / Math.max(1, arm.pulls)); if (ucb > bestScore) { bestScore = ucb; best = arm.name; } } return best; } }

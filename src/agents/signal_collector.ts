@@ -1,0 +1,2 @@
+/** claw-rl agents signal collector */
+export class SignalCollector { private signals: Array<{ type: string; value: number; timestamp: string }> = []; collect(type: string, value: number): void { this.signals.push({ type, value, timestamp: new Date().toISOString() }); } byType(type: string): number[] { return this.signals.filter((s) => s.type === type).map((s) => s.value); } count(): number { return this.signals.length; } }

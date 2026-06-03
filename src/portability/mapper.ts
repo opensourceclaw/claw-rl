@@ -1,0 +1,2 @@
+/** claw-rl portability mapper */
+export class PortabilityMapper { map(sourceAction: string, targetDomain: string): { action: string; confidence: number } { const mapping: Record<string, Record<string, string>> = { code: { test: "write tests", deploy: "release" }, data: { code: "process data", deploy: "publish data" } }; const domainMap = mapping[targetDomain] ?? {}; return { action: domainMap[sourceAction] ?? sourceAction, confidence: domainMap[sourceAction] ? 0.7 : 0.3 }; } }

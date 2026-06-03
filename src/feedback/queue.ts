@@ -1,0 +1,2 @@
+/** claw-rl feedback priority queue */
+export class PriorityQueue { private items: Array<{ feedback: string; priority: number; timestamp: string }> = []; enqueue(feedback: string, priority: number): void { this.items.push({ feedback, priority, timestamp: new Date().toISOString() }); this.items.sort((a, b) => b.priority - a.priority); } dequeue() { return this.items.shift() ?? null; } get size(): number { return this.items.length; } }

@@ -1,0 +1,2 @@
+/** claw-rl judge cache */
+export class JudgeCache { private cache = new Map<string, { reward: number; confidence: number }>(); get(action: string, response: string): { reward: number; confidence: number } | undefined { return this.cache.get(`${action}|${response.slice(0, 50)}`); } set(action: string, response: string, reward: number, confidence: number): void { this.cache.set(`${action}|${response.slice(0, 50)}`, { reward, confidence }); } size(): number { return this.cache.size; } }

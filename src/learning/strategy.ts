@@ -1,0 +1,1 @@
+/** claw-rl learning strategy */ export { StrategySelector } from "./online"; export class StrategyOptimizer { optimize(name: string, successRate: number): { adjusted: boolean; newWeight: number } { return { adjusted: successRate > 0.7, newWeight: Math.min(2, Math.max(0.1, successRate * 2)) }; } }

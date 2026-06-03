@@ -1,0 +1,2 @@
+/** claw-rl portability validator */
+export class PortabilityValidator { validate(source: Record<string, unknown>, target: Record<string, unknown>): { compatible: boolean; score: number } { const sourceKeys = Object.keys(source); const targetKeys = Object.keys(target); const overlap = sourceKeys.filter((k) => targetKeys.includes(k)).length; const score = sourceKeys.length > 0 ? overlap / sourceKeys.length : 0; return { compatible: score >= 0.5, score: Math.round(score * 100) / 100 }; } }

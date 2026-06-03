@@ -1,0 +1,2 @@
+/** claw-rl feedback aggregator */
+export class FeedbackAggregator { private counts = { positive: 0, negative: 0, neutral: 0 }; record(sentiment: "positive"|"negative"|"neutral"): void { this.counts[sentiment]++; } stats() { const total = this.counts.positive + this.counts.negative + this.counts.neutral || 1; return { positive: this.counts.positive, negative: this.counts.negative, neutral: this.counts.neutral, positiveRate: Math.round(this.counts.positive/total*100)/100 }; } }

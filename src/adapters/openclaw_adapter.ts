@@ -1,0 +1,1 @@
+/** claw-rl adapters openclaw */ export class OpenClawAdapter { private hooks: Array<(event: string, data: unknown) => void> = []; onHook(fn: (event: string, data: unknown) => void): void { this.hooks.push(fn); } emit(event: string, data: unknown): void { for (const h of this.hooks) h(event, data); } }

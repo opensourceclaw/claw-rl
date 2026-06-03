@@ -1,0 +1,2 @@
+/** claw-rl adapters strategy adapter */
+export class StrategyAdapter { private strategies = new Map<string, { name: string; weight: number }>(); register(name: string, weight = 1): void { this.strategies.set(name, { name, weight }); } select(): string | null { if (this.strategies.size === 0) return null; const arr = [...this.strategies.values()]; const total = arr.reduce((s, st) => s + st.weight, 0); let r = Math.random() * total; for (const st of arr) { r -= st.weight; if (r <= 0) return st.name; } return arr[arr.length - 1].name; } }

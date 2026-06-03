@@ -1,0 +1,2 @@
+/** claw-rl rules matcher */
+export class RuleMatcher { private rules: Array<{ id: string; condition: (ctx: Record<string, unknown>) => boolean; action: string }> = []; add(id: string, condition: (ctx: Record<string, unknown>) => boolean, action: string): void { this.rules.push({ id, condition, action }); } match(ctx: Record<string, unknown>): string | null { for (const r of this.rules) if (r.condition(ctx)) return r.action; return null; } matchAll(ctx: Record<string, unknown>): string[] { return this.rules.filter((r) => r.condition(ctx)).map((r) => r.action); } }

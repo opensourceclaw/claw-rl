@@ -1,0 +1,3 @@
+/** claw-rl rules engine extensions */
+export interface RuleCondition { field: string; operator: "eq"|"gt"|"lt"|"contains"; value: unknown; }
+export class RuleCompiler { compile(conditions: RuleCondition[]): (ctx: Record<string, unknown>) => boolean { return (ctx) => conditions.every((c) => { const v = ctx[c.field]; if (v === undefined) return false; switch (c.operator) { case "eq": return v === c.value; case "gt": return (v as number) > (c.value as number); case "lt": return (v as number) < (c.value as number); case "contains": return String(v).includes(String(c.value)); default: return false; } }); } }

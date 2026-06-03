@@ -1,0 +1,2 @@
+/** claw-rl calibration */
+export class Calibration { private predictions: Array<{ confidence: number; correct: boolean }> = []; record(confidence: number, correct: boolean): void { this.predictions.push({ confidence, correct }); } ece(): number { if (this.predictions.length === 0) return 0; return Math.round(this.predictions.reduce((s, p) => s + Math.abs(p.confidence - (p.correct ? 1 : 0)), 0) / this.predictions.length * 1000) / 1000; } }

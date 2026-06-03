@@ -1,0 +1,2 @@
+/** claw-rl pattern temporal recognizer */
+export class TemporalRecognizer { private sequences: string[][] = []; observe(sequence: string[]): void { this.sequences.push(sequence); if (this.sequences.length > 100) this.sequences.shift(); } predict(): string | null { if (this.sequences.length < 2) return null; const last = this.sequences[this.sequences.length - 1]; return last[last.length - 1] ?? null; } }

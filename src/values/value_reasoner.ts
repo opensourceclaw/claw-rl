@@ -1,0 +1,2 @@
+/** claw-rl values value reasoner */
+export class ValueReasoner { private values: Array<{ name: string; weight: number }> = []; addValue(name: string, weight: number): void { this.values.push({ name, weight }); } evaluate(options: Record<string, number>): string { let best = ""; let bestScore = -Infinity; for (const [name, score] of Object.entries(options)) { const weight = this.values.find((v) => v.name === name)?.weight ?? 0.5; const weighted = score * weight; if (weighted > bestScore) { bestScore = weighted; best = name; } } return best; } }

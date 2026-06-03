@@ -1,0 +1,2 @@
+/** claw-rl mab (multi-armed bandit) base */
+export class MABBase { protected arms: Array<{ name: string; pulls: number; rewards: number }> = []; addArm(name: string): void { this.arms.push({ name, pulls: 0, rewards: 0 }); } update(name: string, reward: number): void { const arm = this.arms.find((a) => a.name === name); if (arm) { arm.pulls++; arm.rewards += reward; } } avgReward(name: string): number { const arm = this.arms.find((a) => a.name === name); return arm && arm.pulls > 0 ? arm.rewards / arm.pulls : 0; } }
