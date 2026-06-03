@@ -1,0 +1,2 @@
+/** claw-rl protocols sync */
+export class SyncProtocol { private state = new Map<string, number>(); update(key: string, version: number): void { const current = this.state.get(key) ?? 0; if (version > current) this.state.set(key, version); } getVersion(key: string): number { return this.state.get(key) ?? 0; } needsSync(key: string, remoteVersion: number): boolean { return remoteVersion > (this.state.get(key) ?? 0); } }

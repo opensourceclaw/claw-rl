@@ -1,0 +1,2 @@
+/** claw-rl adapters bridge adapter */
+export class BridgeAdapter { private registry = new Map<string, (params: Record<string, unknown>) => Promise<unknown>>(); register(name: string, fn: (params: Record<string, unknown>) => Promise<unknown>): void { this.registry.set(name, fn); } async call(method: string, params: Record<string, unknown>): Promise<unknown> { const fn = this.registry.get(method); if (!fn) throw new Error(`Unknown method: ${method}`); return fn(params); } list(): string[] { return [...this.registry.keys()]; } }

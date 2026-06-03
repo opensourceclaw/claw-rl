@@ -1,0 +1,2 @@
+/** claw-rl learning executor */
+export class LearningExecutor { private tasks: Array<{ fn: () => Promise<void>; priority: number }> = []; schedule(fn: () => Promise<void>, priority = 0): void { this.tasks.push({ fn, priority }); this.tasks.sort((a, b) => b.priority - a.priority); } async executeAll(): Promise<number> { let count = 0; while (this.tasks.length > 0) { const task = this.tasks.shift()!; try { await task.fn(); count++; } catch { /* skip */ } } return count; } }

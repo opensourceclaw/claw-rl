@@ -1,0 +1,1 @@
+/** claw-rl feedback collector */ export class FeedbackCollectorV2 { private feedbacks: Array<{ text: string; type: string; ts: string }> = []; add(text: string, type = "explicit"): void { this.feedbacks.push({ text, type, ts: new Date().toISOString() }); } count(): number { return this.feedbacks.length; } }

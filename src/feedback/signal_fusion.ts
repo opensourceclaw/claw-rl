@@ -1,0 +1,1 @@
+/** claw-rl feedback signal fusion */ export class SignalFusion { fuse(signals: Array<{ source: string; value: number }>): number { if (signals.length === 0) return 0; return signals.reduce((s, sig) => s + sig.value, 0) / signals.length; } }

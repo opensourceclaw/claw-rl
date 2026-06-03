@@ -1,0 +1,2 @@
+/** claw-rl feedback extractors */
+export class FeedbackExtractor { extract(text: string): { sentiment: "positive"|"negative"|"neutral"; keywords: string[] } { const l = text.toLowerCase(); const p = l.includes("good")||l.includes("great"); const n = l.includes("bad")||l.includes("wrong"); return { sentiment: p&&!n?"positive":n&&!p?"negative":"neutral", keywords: text.split(/\s+/).filter((w) => w.length > 3).slice(0, 5) }; } }

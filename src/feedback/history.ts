@@ -1,0 +1,2 @@
+/** claw-rl feedback history */
+export class FeedbackHistory { private items: Array<{ feedback: string; reward: number; timestamp: string }> = []; add(feedback: string, reward: number): void { this.items.push({ feedback, reward, timestamp: new Date().toISOString() }); if (this.items.length > 500) this.items = this.items.slice(-500); } recent(limit = 20) { return this.items.slice(-limit); } avgReward(): number { return this.items.length > 0 ? Math.round(this.items.reduce((s,i) => s + i.reward, 0) / this.items.length * 100) / 100 : 0; } }

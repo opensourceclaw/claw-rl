@@ -1,0 +1,2 @@
+/** claw-rl rules validator */
+export class RuleValidator { validate(condition: string): { valid: boolean; error?: string } { try { new Function("ctx", `return ${condition}`); return { valid: true }; } catch (e) { return { valid: false, error: String(e) }; } } test(condition: string, ctx: Record<string, unknown>): boolean { try { return new Function("ctx", `return ${condition}`)(ctx); } catch { return false; } } }

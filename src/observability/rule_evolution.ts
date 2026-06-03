@@ -1,0 +1,2 @@
+/** claw-rl observability rule evolution */
+export class RuleEvolutionTracker { private generations: Array<{ gen: number; ruleCount: number; avgScore: number }> = []; record(gen: number, ruleCount: number, avgScore: number): void { this.generations.push({ gen, ruleCount, avgScore: Math.round(avgScore * 100) / 100 }); } improvement(): number { if (this.generations.length < 2) return 0; const first = this.generations[0].avgScore; const last = this.generations[this.generations.length - 1].avgScore; return Math.round((last - first) * 100) / 100; } }

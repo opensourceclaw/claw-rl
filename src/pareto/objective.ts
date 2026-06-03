@@ -1,0 +1,2 @@
+/** claw-rl pareto objective */
+export class ParetoObjective { private objectives: Array<{ name: string; weight: number; minimize: boolean }> = []; add(name: string, weight = 1, minimize = false): void { this.objectives.push({ name, weight, minimize }); } score(values: Record<string, number>): number { return this.objectives.reduce((s, o) => { const v = values[o.name] ?? 0; return s + o.weight * (o.minimize ? -v : v); }, 0); } }

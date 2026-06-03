@@ -1,0 +1,2 @@
+/** claw-rl adapters provider */
+export interface RLProvider { name: string; version: string; capabilities: string[]; } export class ProviderRegistry { private providers = new Map<string, RLProvider>(); register(provider: RLProvider): void { this.providers.set(provider.name, provider); } get(name: string): RLProvider | undefined { return this.providers.get(name); } list(): RLProvider[] { return [...this.providers.values()]; } findCapable(capability: string): RLProvider[] { return this.list().filter((p) => p.capabilities.includes(capability)); } }

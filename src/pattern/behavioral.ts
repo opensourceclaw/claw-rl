@@ -1,0 +1,2 @@
+/** claw-rl pattern behavioral clusterer */
+export class BehavioralClusterer { private patterns: Array<{ action: string; frequency: number }> = []; record(action: string): void { const existing = this.patterns.find((p) => p.action === action); if (existing) existing.frequency++; else this.patterns.push({ action, frequency: 1 }); } clusters(minFreq = 3): string[] { return this.patterns.filter((p) => p.frequency >= minFreq).map((p) => p.action); } }

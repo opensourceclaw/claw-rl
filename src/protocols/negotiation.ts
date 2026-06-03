@@ -1,0 +1,2 @@
+/** claw-rl protocols negotiation */
+export interface Proposal { id: string; from: string; action: string; params: Record<string, unknown>; } export class NegotiationProtocol { propose(from: string, action: string, params: Record<string, unknown> = {}): Proposal { return { id: `prop-${Date.now()}`, from, action, params }; } accept(proposal: Proposal): string { return `accepted:${proposal.id}`; } reject(proposal: Proposal, reason = ""): string { return `rejected:${proposal.id}:${reason}`; } }

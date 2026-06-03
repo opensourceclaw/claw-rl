@@ -1,0 +1,2 @@
+/** claw-rl bridges agent connector */
+export class AgentConnector { private agents = new Map<string, { url: string; capabilities: string[] }>(); connect(id: string, url: string, capabilities: string[]): void { this.agents.set(id, { url, capabilities }); } disconnect(id: string): void { this.agents.delete(id); } find(capability: string): string[] { return [...this.agents.entries()].filter(([, v]) => v.capabilities.includes(capability)).map(([k]) => k); } }

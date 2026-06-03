@@ -1,0 +1,2 @@
+/** claw-rl rules priority */
+export class RulePriority { private rules: Array<{ id: string; priority: number }> = []; set(id: string, priority: number): void { const existing = this.rules.find((r) => r.id === id); if (existing) existing.priority = priority; else this.rules.push({ id, priority }); this.rules.sort((a, b) => b.priority - a.priority); } resolve(ctx: Record<string, unknown>, actions: Map<string, (ctx: Record<string, unknown>) => string>): string | null { for (const r of this.rules) { const fn = actions.get(r.id); if (fn) return fn(ctx); } return null; } }
