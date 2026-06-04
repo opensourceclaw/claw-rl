@@ -9,10 +9,10 @@
  * @packageDocumentation
  */
 
-import { ThompsonSampling } from '../dist/mab/thompson';
-import { EpsilonGreedy } from '../dist/mab/epsilon_greedy';
-import { RuleEngine } from '../dist/rules/rule_engine';
-import type { RLFeedback } from '../dist/types';
+import { ThompsonSampling } from '../../dist/mab/thompson';
+import { EpsilonGreedy } from '../../dist/mab/epsilon_greedy';
+import { RuleEngine } from '../../dist/rules/rule_engine';
+import type { RLFeedback } from '../../dist/types';
 
 // ============================================================================
 // Type Definitions

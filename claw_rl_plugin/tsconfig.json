@@ -7,15 +7,16 @@
     "esModuleInterop": true,
     "strict": true,
     "skipLibCheck": true,
+    "noEmitOnError": false,
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
     "outDir": "./dist",
-    "rootDir": ".",
+    "rootDir": "..",
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["*.ts"],
+  "include": ["*.ts", "../dist/**/*.d.ts"],
   "exclude": ["node_modules", "dist", "test"]
 }

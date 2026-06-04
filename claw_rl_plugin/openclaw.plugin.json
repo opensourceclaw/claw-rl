@@ -45,5 +45,6 @@
       "collect_feedback",
       "get_learned_rules"
     ]
-  }
+  },
+  "kind": "learning"
 }
