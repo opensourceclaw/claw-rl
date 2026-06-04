@@ -8,7 +8,7 @@
  *
  * @packageDocumentation
  */
-import { RuleEngine } from '../dist/rules/rule_engine';
+import { RuleEngine } from '../../dist/rules/rule_engine';
 // ============================================================================
 // TsBridge — direct RuleEngine wrapper (replaces Python subprocess)
 // ============================================================================
