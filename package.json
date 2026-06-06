@@ -1,6 +1,6 @@
 {
   "name": "claw-rl",
-  "version": "5.10.0",
+  "version": "5.11.0",
   "description": "OpenClaw-RL 自我改进核心系统",
   "main": "scripts/activate.sh",
   "scripts": {
