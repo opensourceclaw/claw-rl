@@ -4,7 +4,7 @@
     "outDir": "./dist", "rootDir": "./src", "declaration": true,
     "strict": true, "esModuleInterop": true, "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true, "moduleResolution": "node",
-    "ignoreDeprecations": "6.0"
+    "ignoreDeprecations": "6.0", "types": ["node"]
   },
   "include": ["src/**/*.ts"], "exclude": ["node_modules", "dist", "tests"]
 }
