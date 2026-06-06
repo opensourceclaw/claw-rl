@@ -6,7 +6,7 @@
   "types": "dist/index.d.ts",
   "type": "module",
   "scripts": {
-    "build": "tsc && cp openclaw.plugin.json dist/",
+    "build": "tsc && sed -i '' \"s|from '../dist/|from '../../dist/|g\" dist/index.js dist/index.d.ts dist/index.d.ts.map 2>/dev/null; cp openclaw.plugin.json dist/",
     "test": "node test/test_bridge.js",
     "typecheck": "tsc --noEmit",
     "postinstall": "node scripts/post-install.js"
