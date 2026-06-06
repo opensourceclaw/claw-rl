@@ -11,7 +11,8 @@
     "reward-collect": "bash scripts/reward_collector.sh",
     "hint-extract": "bash scripts/hint_extractor.sh",
     "train": "bash scripts/training_loop.sh run",
-    "test": "bash scripts/test_all.sh"
+    "test": "bash scripts/test_all.sh",
+    "typecheck": "tsc --noEmit"
   },
   "config": {
     "enabled": true,
