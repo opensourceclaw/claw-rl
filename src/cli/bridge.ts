@@ -55,7 +55,7 @@ function main(): void {
 
   if (!input) {
     // Read from stdin
-    const chunks: Buffer[] = [];
+    const chunks: any[] = [];
     process.stdin.on("data", (chunk) => chunks.push(chunk));
     process.stdin.on("end", () => {
       try {
