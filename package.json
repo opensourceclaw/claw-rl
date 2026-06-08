@@ -1,7 +1,7 @@
 {
   "name": "claw-rl",
-  "version": "5.13.0",
-  "description": "OpenClaw-RL 自我改进核心系统",
+  "version": "5.14.0",
+  "description": "OpenClaw-RL \u81ea\u6211\u6539\u8fdb\u6838\u5fc3\u7cfb\u7edf",
   "main": "scripts/activate.sh",
   "scripts": {
     "activate": "bash scripts/activate.sh",
@@ -22,6 +22,10 @@
     "opd": true,
     "training_interval": 300
   },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  },
   "author": "Friday + Peter",
-  "license": "MIT"
+  "license": "MIT",
+  "type": "module"
 }
