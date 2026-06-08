@@ -9,3 +9,5 @@ export class ExperienceReplay {
   sample(batchSize: number) { const n = Math.min(batchSize, this.buffer.length); const result = []; for (let i = 0; i < n; i++) result.push(this.buffer[Math.floor(Math.random() * this.buffer.length)]); return result; }
   get size(): number { return this.buffer.length; }
 }
+
+export { ExperienceReplay as ReplayBuffer };
