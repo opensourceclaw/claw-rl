@@ -1,2 +1,0 @@
-/** claw-rl consolidation tracker */
-export class ConsolidationTracker { private records: Array<{ id: string; count: number; timestamp: string }> = []; record(count: number): void { this.records.push({ id: `ct-${Date.now()}`, count, timestamp: new Date().toISOString() }); if (this.records.length > 100) this.records = this.records.slice(-100); } recent(limit = 10) { return this.records.slice(-limit); } totalConsolidated(): number { return this.records.reduce((s, r) => s + r.count, 0); } }

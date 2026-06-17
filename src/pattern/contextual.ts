@@ -1,2 +1,0 @@
-/** claw-rl pattern contextual analyzer */
-export class ContextualAnalyzer { private contexts = new Map<string, string[]>(); record(context: string, action: string): void { const list = this.contexts.get(context) ?? []; list.push(action); this.contexts.set(context, list); } suggest(context: string): string | null { const actions = this.contexts.get(context); if (!actions?.length) return null; return actions[actions.length - 1]; } }

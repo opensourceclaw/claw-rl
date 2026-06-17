@@ -1,1 +1,0 @@
-/** claw-rl distributed learning sync V2 */ export class DistributedSyncV2 { private nodes = new Map<string, { gradients: number; version: number }>(); register(id: string): void { this.nodes.set(id, { gradients: 0, version: 0 }); } pushGradients(fromId: string, count: number): void { const n = this.nodes.get(fromId); if (n) { n.gradients += count; n.version++; } } }
