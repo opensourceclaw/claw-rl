@@ -1,2 +1,0 @@
-/** claw-rl bridges claw-mem experience bridge */
-export class ClawMemExperienceBridge { private mem: { store: (c: string, t: string, tags?: string[]) => Promise<void> }; constructor(mem: { store: (c: string, t: string, tags?: string[]) => Promise<void> }) { this.mem = mem; } async storeExperience(exp: { id: string; content: string; reward: number }): Promise<void> { await this.mem.store(`[RL Experience] reward=${exp.reward} ${exp.content}`, "episodic", ["rl_experience"]); } }

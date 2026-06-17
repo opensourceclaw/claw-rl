@@ -1,2 +1,0 @@
-/** claw-rl values scenario rules */
-export class ScenarioRules { private rules = new Map<string, (ctx: Record<string, unknown>) => string>(); add(scenario: string, rule: (ctx: Record<string, unknown>) => string): void { this.rules.set(scenario, rule); } apply(scenario: string, ctx: Record<string, unknown>): string | undefined { const rule = this.rules.get(scenario); return rule ? rule(ctx) : undefined; } }

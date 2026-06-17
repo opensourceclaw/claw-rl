@@ -1,2 +1,0 @@
-/** claw-rl protocols message */
-export interface AgentMessage { from: string; to: string; type: string; payload: Record<string, unknown>; timestamp: string; } export class MessageProtocol { create(from: string, to: string, type: string, payload: Record<string, unknown> = {}): AgentMessage { return { from, to, type, payload, timestamp: new Date().toISOString() }; } serialize(msg: AgentMessage): string { return JSON.stringify(msg); } deserialize(raw: string): AgentMessage { return JSON.parse(raw); } }
