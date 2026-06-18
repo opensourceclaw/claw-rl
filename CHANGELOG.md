@@ -37,6 +37,18 @@ MultiTaskSystem.runCycle(batch)
 | Multi-Task Learning | v5.8.0 | 4 | 24 |
 | **Total** | | **16 modules** | **109 tests** |
 
+## [5.8.1] - 2026-06-18
+
+### Fixed
+- Q-learning test assertion: OnlineLearner updates converged below reward (test_online.test.ts)
+
+### Removed
+- tests/multitask.test.ts (24 tests) — replaced by src/multitask/ module-level tests
+
+### Changed
+- vitest.config.ts: Added v8 coverage provider with thresholds (lines:60, fns:60, branches:50, stmts:60)
+- RELEASE_CHECKLIST.md: Added openclaw.plugin.json version bump step
+
 ## [5.7.0] - 2026-06-01
 
 ### Added
