@@ -2,7 +2,7 @@
 
 # claw-rl Phase 2 综合测试脚本
 
-SCRIPTS_DIR="/Users/liantian/.openclaw/workspace/claw-rl/scripts"
+SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "════════════════════════════════════════"
 echo "🧪 claw-rl Phase 2 综合测试"
@@ -38,7 +38,7 @@ echo ""
 
 # 测试 6: Training Loop
 echo "测试 6: Training Loop - 生成报告"
-bash "$SCRIPTS_DIR/training_loop.sh" report 2>&1 | head -15
+bash "$SCRIPTS_DIR/training_loop.sh" recent 5 2>&1 | head -15
 echo ""
 
 echo "════════════════════════════════════════"

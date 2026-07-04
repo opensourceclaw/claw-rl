@@ -114,15 +114,15 @@ loop = LearningLoop(data_dir)
 
 learnings = loop.get_recent_learnings(limit=$limit)
 
-print(f'最近 {len(learnings)} 条学习记录:')
+print('最近 ' + str(len(learnings)) + ' 条学习记录:')
 print()
 for i, learning in enumerate(learnings, 1):
-    print(f\"{i}. [{learning['timestamp']}]")
-    print(f\"   反馈：{learning['feedback']}\")
-    print(f\"   动作：{learning['action']}\")
-    print(f\"   奖励：{learning['reward']}\")
+    print(str(i) + '. [' + learning['timestamp'] + ']')
+    print('   反馈：' + learning['feedback'])
+    print('   动作：' + learning['action'])
+    print('   奖励：' + str(learning['reward']))
     if learning['hints']:
-        print(f\"   提示：{len(learning['hints'])} 条\")
+        print('   提示：' + str(len(learning['hints'])) + ' 条')
     print()
 "
 }
