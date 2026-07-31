@@ -71,4 +71,42 @@ export class LearningLoop {
     this.results = [];
     this.stats = { totalProcessed: 0, positiveRewards: 0, negativeRewards: 0, hintsExtracted: 0, lastProcessedAt: "" };
   }
+
+  // ── v6.0.0 Phase 1.1 Methods ──────────────────────────────────
+
+  private ruleStore: Array<{ priority: string; content: string; source: string }> = [];
+
+  /** Queue feedback for background learning processing. */
+  async queueFeedback(feedback: string, signal: string, action: string): Promise<void> {
+    this.processFeedback(feedback, action);
+  }
+
+  /** Get learned rules, optionally filtered by context. */
+  async getRules(topK: number = 10, context?: string): Promise<Array<{ priority: string; content: string; source: string }>> {
+    let rules = this.ruleStore;
+    if (context) {
+      const ctx = context.toLowerCase();
+      rules = rules.filter(r => r.content.toLowerCase().includes(ctx));
+    }
+    return rules.slice(0, topK);
+  }
+
+  /** Background learning processing loop. */
+  async processLearning(): Promise<void> {
+    // Extract rules from recent feedback patterns
+    const recent = this.recent(50);
+    for (const r of recent) {
+      if (r.hint && !this.ruleStore.some(existing => existing.content === r.hint)) {
+        this.ruleStore.push({
+          priority: r.priority,
+          content: r.hint,
+          source: r.action,
+        });
+      }
+    }
+    // Keep most recent 200 rules
+    if (this.ruleStore.length > 200) {
+      this.ruleStore = this.ruleStore.slice(-200);
+    }
+  }
 }
