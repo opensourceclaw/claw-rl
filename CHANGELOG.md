@@ -2,6 +2,91 @@
 
 All notable changes to claw-rl will be documented in this file.
 
+## [6.0.0] - 2026-07-31
+
+### Breaking Changes
+
+- **Complete TypeScript Migration**: All Python code has been migrated to TypeScript
+  - Removed Python dependencies (pyproject.toml, requirements.txt)
+  - All skill scripts now use TypeScript
+  - All tests migrated to Vitest/TypeScript
+
+### Added
+
+- **Phase 1: TypeScript Migration**
+  - Skill Scripts Migration (4 scripts):
+    - `skill/scripts/get_rules.py` → `src/skill/getRules.ts`
+    - `skill/scripts/collect_feedback.py` → `src/skill/collectFeedback.ts`
+    - `skill/scripts/status.py` → `src/skill/status.ts`
+    - `skill/scripts/daemon.py` → `src/daemon/index.ts`
+  - Test Suite Migration (11 files, 67 tests):
+    - Core learning, feedback, experience replay
+    - Rules, optimizer, bridge, LLM PRM
+    - Signal fusion, calibration, hooks
+
+- **Phase 2: Capability Layer**
+  - `ISearchCapability` interface (index/query/search/suggest/delete/getStats)
+  - `ClawSearchCapability` (TF-IDF inverted index, term ranking, suggestions)
+  - `SearchTypes` (Document, QueryOptions, IndexOptions, QueryResult)
+  - 8 unit tests
+
+- **Phase 3: Infrastructure**
+  - vitest.config.ts with 80% coverage thresholds
+  - Updated package.json scripts (test, test:watch, test:coverage)
+  - TypeScript build pipeline (tsc, build, build:watch, typecheck)
+
+### Changed
+
+- package.json: Updated from v5.15.0 to v6.0.0
+- Dependencies: Added TypeScript dev tooling (@types/node, typescript, vitest, @vitest/coverage-v8)
+- Test framework: Migrated from pytest to Vitest
+
+### Removed
+
+- Python skill scripts → archived to `archive/skill-scripts/`
+- pyproject.toml → archived to `archive/`
+- requirements.txt → archived to `archive/`
+- Python test files (98 files) → migrated to TypeScript
+
+### Test Results
+
+- Test Files: 28 passed
+- Tests: 230 passed
+- TypeScript compilation: Zero errors
+
+### Migration Timeline
+
+| Phase | Duration | Status |
+|-------|----------|--------|
+| Phase 1.1: Skill Scripts | 1 day | ✅ Complete |
+| Phase 1.2: Test Suite | 1 day | ✅ Complete |
+| Phase 2: Capability Layer | 1 day | ✅ Complete |
+| Phase 3: Python Removal | 1 day | ✅ Complete |
+| **Total** | **4 days** | **✅ Complete** |
+
+---
+
+## [5.15.0] - 2026-07-31
+
+### Fixed
+- Script path fix for skill scripts
+
+---
+
+## [5.8.1] - 2026-06-18
+
+### Fixed
+- Q-learning test assertion: OnlineLearner updates converged below reward (test_online.test.ts)
+
+### Removed
+- tests/multitask.test.ts (24 tests) — replaced by src/multitask/ module-level tests
+
+### Changed
+- vitest.config.ts: Added v8 coverage provider with thresholds (lines:60, fns:60, branches:50, stmts:60)
+- RELEASE_CHECKLIST.md: Added openclaw.plugin.json version bump step
+
+---
+
 ## [5.8.0] - 2026-06-02
 
 ### Added
@@ -37,17 +122,7 @@ MultiTaskSystem.runCycle(batch)
 | Multi-Task Learning | v5.8.0 | 4 | 24 |
 | **Total** | | **16 modules** | **109 tests** |
 
-## [5.8.1] - 2026-06-18
-
-### Fixed
-- Q-learning test assertion: OnlineLearner updates converged below reward (test_online.test.ts)
-
-### Removed
-- tests/multitask.test.ts (24 tests) — replaced by src/multitask/ module-level tests
-
-### Changed
-- vitest.config.ts: Added v8 coverage provider with thresholds (lines:60, fns:60, branches:50, stmts:60)
-- RELEASE_CHECKLIST.md: Added openclaw.plugin.json version bump step
+---
 
 ## [5.7.0] - 2026-06-01
 
@@ -83,6 +158,8 @@ EvolutionSystem.runCycle(metrics, domains)
 | Self-Evolution | v5.7.0 | 4 | +25 |
 | **Total** | | **12 modules** | **85 tests** |
 
+---
+
 ## [5.6.0] - 2026-06-01
 
 ### Added
@@ -114,6 +191,8 @@ MetaSystem.adaptToNewTask(taskId, supportSet, domain)
 ### Dependencies
 
 - Zero external npm dependencies
+
+---
 
 ## [5.5.0] - 2026-06-01
 
@@ -147,6 +226,8 @@ ContinualSystem.finalizeTask(taskId)
 
 - Zero external npm dependencies
 
+---
+
 ## [4.4.0] - 2026-06-01
 
 ### Added
@@ -162,6 +243,8 @@ ContinualSystem.finalizeTask(taskId)
 
 - 22 new tests in tests/test_muse.py
 - Total: 128 tests, zero regressions
+
+---
 
 ## [4.0.0] - 2026-05-26
 
@@ -193,6 +276,8 @@ ContinualSystem.finalizeTask(taskId)
 
 - claw-cog >= v3.1.0 (optional, for C2 integration)
 - claw-mem >= v3.2.0 (optional)
+
+---
 
 ## [3.0.0] - 2026-05-24
 

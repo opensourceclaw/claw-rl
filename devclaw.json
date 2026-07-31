@@ -1,0 +1,45 @@
+{
+  "projectId": "claw-rl",
+  "version": "6.0.0",
+  "protocolVersion": "v2.7",
+  "agents": {
+    "A": {
+      "name": "Friday",
+      "role": "Project/Product management, Release"
+    },
+    "B": {
+      "name": "Jarvis",
+      "role": "Implementation, Unit/Integration tests"
+    },
+    "C": {
+      "name": "Edith",
+      "role": "Independent QC, System tests"
+    }
+  },
+  "inbox": {
+    "root": "inbox",
+    "directories": {
+      "inbox-code": "Development tasks (Friday → Jarvis)",
+      "inbox-test": "Testing tasks (Friday → Edith)",
+      "inbox-deploy": "Deployment tasks (Friday → Jarvis)",
+      "inbox-ops": "Operations tasks (Friday → Jarvis)",
+      "inbox-governance": "Governance tasks (Friday → Governance)",
+      "inbox-design-review": "Design review (Jarvis → Friday)",
+      "inbox-code-review": "Code review (Jarvis → Friday)",
+      "inbox-internal-verify": "Internal verification",
+      "inbox-results": "Task results (Jarvis/Edith → Friday)"
+    }
+  },
+  "protocol": {
+    "file": "docs/protocol/inbox-protocol.md",
+    "version": "v3.6"
+  },
+  "watcher": {
+    "enabled": false,
+    "interval": 30000
+  },
+  "pipeline": {
+    "stages": ["PLAN", "CODE", "BUILD", "TEST", "RELEASE"],
+    "currentStage": "PLAN"
+  }
+}

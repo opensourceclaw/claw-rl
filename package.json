@@ -1,6 +1,6 @@
 {
   "name": "claw-rl",
-  "version": "5.15.0",
+  "version": "6.0.0",
   "description": "OpenClaw-RL 自我改进核心系统",
   "main": "scripts/activate.sh",
   "scripts": {
@@ -11,7 +11,12 @@
     "reward-collect": "bash scripts/reward_collector.sh",
     "hint-extract": "bash scripts/hint_extractor.sh",
     "train": "bash scripts/training_loop.sh run",
-    "test": "bash scripts/test_all.sh",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:python": "bash scripts/test_all.sh",
+    "build": "tsc",
+    "build:watch": "tsc --watch",
     "typecheck": "tsc --noEmit"
   },
   "config": {
@@ -24,6 +29,7 @@
   },
   "devDependencies": {
     "@types/node": "^25.9.2",
+    "@vitest/coverage-v8": "^4.1.10",
     "typescript": "^5.0.0",
     "vitest": "^4.1.8"
   },
