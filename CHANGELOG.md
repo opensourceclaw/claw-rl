@@ -2,6 +2,20 @@
 
 All notable changes to claw-rl will be documented in this file.
 
+## [6.1.0] - 2026-07-31
+
+### Added
+
+- **Capability Layer Migration**
+  - IRLearningCapability interface: `src/capabilities/IRLearningCapability.ts`
+  - RLCapabilityAdapter: `src/capabilities/RLCapabilityAdapter.ts`
+  - Tests: `tests/ts/unit/capabilities/rl_capability.test.ts` (7 tests)
+
+### Changed
+
+- Version bump: 6.0.0 → 6.1.0
+- Total tests: 230 → 237
+
 ## [6.0.0] - 2026-07-31
 
 ### Breaking Changes
