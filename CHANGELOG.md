@@ -2,6 +2,24 @@
 
 All notable changes to claw-rl will be documented in this file.
 
+## [6.3.0] - 2026-08-11
+
+### Added
+
+- **Learning Effect Tracking**
+  - `LearningEffectsTracker`: `src/effects/LearningEffectsTracker.ts` (adoption/success rate, 7-day trend analysis)
+  - `RuleEffect`: `RuleConflictDetector` integration (adoptionCount, successRate, trend)
+- **Rule Conflict Detection**
+  - `RuleConflictDetector`: `src/conflict/RuleConflictDetector.ts` (same-trigger opposite-action detection via Jaccard word similarity; conflictType: same_trigger_opposite_action / overlapping_trigger / mutually_exclusive; severity grading)
+- **Conflict Resolution**
+  - `ConflictResolver`: `src/conflict/ConflictResolver.ts` (score-based resolution: keep_a/keep_b/merge/deprecate_both; manual override support)
+- **Tests**: 12 new test files, 30 new tests (effects, conflict, resolver, edge cases, integration pipeline)
+
+### Changed
+
+- Version bump: 6.2.0 → 6.3.0
+- Total tests: 314 → 344 (52 files)
+
 ## [6.2.0] - 2026-08-11
 
 ### Added
