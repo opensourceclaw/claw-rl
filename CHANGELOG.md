@@ -2,6 +2,38 @@
 
 All notable changes to claw-rl will be documented in this file.
 
+## [6.2.0] - 2026-08-11
+
+### Added
+
+- **Automatic Feedback Collection**
+  - `TaskCompletionHook`: `src/hooks/TaskCompletionHook.ts` (auto-capture on task lifecycle completion, enable/disable switch, completion listeners)
+  - `SignalDeriver`: `src/reward/SignalDeriver.ts` (derive reward from success/failure/timeout/time-efficiency with configurable mapping: success +1.0, failure -0.5, timeout -0.3, efficiency +0.0~+0.5)
+  - `Deduplicator`: `src/feedback/Deduplicator.ts` (dedup by task_id within sliding window, default 1h)
+  - `AutoFeedbackCollector`: `src/feedback/AutoFeedbackCollector.ts` (orchestrates Hook + SignalDeriver + Deduplicator; unified `collect(taskResult)` entry point)
+  - `AutoFeedbackConfigLoader`: `src/feedback/config.ts` (config loading & validation)
+  - Shared types: `src/feedback/types.ts` (`TaskOutcome`, `FeedbackEntry`, `RewardMapping`, `AutoFeedbackConfig`)
+  - `auto_feedback` config section added to `package.json` `config` (dedupWindowMs, rewardMapping) with hot enable/disable
+  - DevClaw pipeline integration point: `PLAN → CODE → BUILD → TEST → FEEDBACK_COLLECT → RELEASE`
+  - Tests: 12 new test files, 77 new tests
+    - `tests/ts/unit/hooks/task_hook.test.ts` (8)
+    - `tests/ts/unit/reward/signal_deriver.test.ts` (9)
+    - `tests/ts/unit/reward/edge_cases.test.ts` (7)
+    - `tests/ts/unit/feedback/deduplicator.test.ts` (7)
+    - `tests/ts/unit/feedback/auto_collector.test.ts` (8)
+    - `tests/ts/unit/feedback/collector_config.test.ts` (6)
+    - `tests/ts/unit/feedback/feedback_entry.test.ts` (4)
+    - `tests/ts/unit/feedback/serialization.test.ts` (5)
+    - `tests/ts/unit/feedback/batch_collection.test.ts` (6)
+    - `tests/ts/unit/integration/task_to_feedback.test.ts` (6)
+    - `tests/ts/unit/integration/feedback_to_learning_loop.test.ts` (6)
+    - `tests/ts/unit/integration/dedup_integration.test.ts` (5)
+
+### Changed
+
+- Version bump: 6.1.0 → 6.2.0
+- Total tests: 237 → 314 (41 test files)
+
 ## [6.1.0] - 2026-07-31
 
 ### Added

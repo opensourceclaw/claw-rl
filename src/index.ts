@@ -10,6 +10,12 @@ export { ContextLearner } from "./context/context_learner"; export { Solver } fr
 export { EpisodeTracker } from "./episode"; export { RulePortability } from "./rule_portability";
 export { MuseEstimator } from "./muse/estimator"; export { ParetoFrontier } from "./pareto/frontier";
 export { MetricsCollector } from "./observability/metrics"; export { HookManager } from "./hooks/manager";
+export { TaskCompletionHook, createTaskCompletionHook } from "./hooks/TaskCompletionHook";
+export { SignalDeriver } from "./reward/SignalDeriver";
+export { AutoFeedbackCollector } from "./feedback/AutoFeedbackCollector";
+export { Deduplicator } from "./feedback/Deduplicator";
+export { AutoFeedbackConfigLoader } from "./feedback/config";
+export type { FeedbackEntry, TaskOutcome, RewardMapping, AutoFeedbackConfig } from "./feedback/types";
 export { SkillLibrary } from "./skill_library"; export { DecisionPath } from "./decision_path";
 export { LLMPRMJudge } from "./judge/llm_prm"; export { ModelAdapter } from "./adapters/adapter";
 export { RuleVisualizer } from "./visualization/rule_visualizer"; export { AutoActivator } from "./auto_activate";
