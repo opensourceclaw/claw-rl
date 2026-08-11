@@ -7,7 +7,7 @@
   "agents": {
     "A": {
       "name": "Friday",
-      "role": "Project/Product management, Release"
+      "role": "Project/Product management, Planning, Architecture, Code review, Release, Git commit"
     },
     "B": {
       "name": "Jarvis",
@@ -15,7 +15,15 @@
     },
     "C": {
       "name": "Edith",
-      "role": "Independent QC, System tests"
+      "role": "Independent QC, System tests, Acceptance"
+    },
+    "D": {
+      "name": "Karen",
+      "role": "Deploy, Operate, Release"
+    },
+    "Owner": {
+      "name": "Peter",
+      "role": "Product owner, Final decision (constitutional power)"
     }
   },
   "inbox": {
