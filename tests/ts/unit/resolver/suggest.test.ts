@@ -17,3 +17,30 @@ describe("ConflictResolver", () => {
     expect(s.suggestedAction).toBe("keep_a");
   });
 });
+
+describe("resolver branches", () => {
+  function makeReport(conflictId: string, aId: string, bId: string): ConflictReport {
+    return { conflictId, ruleA: rule(aId, "x"), ruleB: rule(bId, "x"), conflictType: "overlapping_trigger", triggerSimilarity: 0.5, actionOpposition: false, severity: "medium", detectedAt: Date.now() };
+  }
+  function effect(ruleId: string, successRate: number, adoptionRate: number): RuleEffect {
+    return { ruleId, adoptionCount: 10, successCount: Math.round(successRate * 10), failureCount: 10 - Math.round(successRate * 10), adoptionRate, successRate, trend: "stable", lastUsedAt: Date.now() };
+  }
+
+  it("keep_b when B score higher", () => {
+    const r = new ConflictResolver();
+    const s = r.suggest(makeReport("c1", "a", "b"), [effect("a", 0.3, 0.3), effect("b", 0.8, 0.8)]);
+    expect(s.suggestedAction).toBe("keep_b");
+  });
+
+  it("merge when scores close", () => {
+    const r = new ConflictResolver();
+    const s = r.suggest(makeReport("c2", "a", "b"), [effect("a", 0.6, 0.6), effect("b", 0.62, 0.6)]);
+    expect(s.suggestedAction).toBe("merge");
+  });
+
+  it("deprecate_both when both low", () => {
+    const r = new ConflictResolver();
+    const s = r.suggest(makeReport("c3", "a", "b"), [effect("a", 0.1, 0.1), effect("b", 0.2, 0.2)]);
+    expect(s.suggestedAction).toBe("deprecate_both");
+  });
+});
