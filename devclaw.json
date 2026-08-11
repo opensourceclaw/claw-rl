@@ -1,8 +1,8 @@
 {
   "projectId": "claw-rl",
-  "version": "6.2.0",
-  "currentPipelineId": "pipeline-20260811-rlv620",
-  "currentIterationPlan": "docs/roadmaps/v6.2.0-auto-feedback-iteration-plan.md",
+  "version": "6.3.0",
+  "currentPipelineId": "pipeline-20260811-rlv630",
+  "currentIterationPlan": "inbox/inbox-plan/v6.3.0-plan.md",
   "protocolVersion": "v2.7",
   "agents": {
     "A": {
@@ -74,6 +74,6 @@
   },
   "pipeline": {
     "stages": ["PLAN", "CODE", "BUILD", "TEST", "RELEASE", "DEPLOY", "OPERATE", "OBSERVE", "GOVERN"],
-    "currentStage": "RELEASE"
+    "currentStage": "PLAN"
   }
 }
