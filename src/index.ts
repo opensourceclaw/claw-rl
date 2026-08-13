@@ -19,3 +19,7 @@ export type { FeedbackEntry, TaskOutcome, RewardMapping, AutoFeedbackConfig } fr
 export { SkillLibrary } from "./skill_library"; export { DecisionPath } from "./decision_path";
 export { LLMPRMJudge } from "./judge/llm_prm"; export { ModelAdapter } from "./adapters/adapter";
 export { RuleVisualizer } from "./visualization/rule_visualizer"; export { AutoActivator } from "./auto_activate";
+export { TemporalPatternRecognizer, BehavioralPatternClusterer, ContextualAssociationAnalyzer, AnomalyDetector, PatternRecognitionEngine } from "./pattern";
+export { ValueLearner, ValueReasoner, ScenarioRules, InMemoryValueStore } from "./values";
+export { EthicsRuleBase, EthicsRule } from "./ethics";
+export { InjectionDetector } from "./security";
