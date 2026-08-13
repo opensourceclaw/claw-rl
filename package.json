@@ -1,6 +1,6 @@
 {
   "name": "claw-rl",
-  "version": "6.3.0",
+  "version": "6.4.0",
   "description": "OpenClaw-RL \u81ea\u6211\u6539\u8fdb\u6838\u5fc3\u7cfb\u7edf",
   "main": "scripts/activate.sh",
   "scripts": {

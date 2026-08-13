@@ -2,6 +2,27 @@
 
 All notable changes to claw-rl will be documented in this file.
 
+## [6.4.0] - 2026-08-13
+
+### Added
+
+- **Pattern Recognition** (`src/pattern/`): temporal / behavioral / contextual / anomaly recognizers + aggregation engine
+- **Value Learning** (`src/values/`): value_learner / value_reasoner / scenario_rules with InMemoryValueStore
+- **Ethics Rules** (`src/ethics/`): 7 default rules
+- **Security** (`src/security/`): injection_detector with 4 injection defense patterns
+- **ADR-009**: Python module tri-state disposition (migrate/keep/retire)
+
+### Changed
+
+- Source 100% TypeScript
+- Tests: +4 test files (pattern/values/ethics/security), 393 total
+
+### Cleanup
+
+- 99 Python zombie tests archived (ModuleNotFoundError)
+- build/lib, egg-info, empty dirs, .js residue removed
+- 3 daemon Python scripts archived (daemon TS-ified)
+
 ## [6.3.0] - 2026-08-11
 
 ### Added
