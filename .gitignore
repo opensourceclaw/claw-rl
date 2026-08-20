@@ -73,3 +73,6 @@ tests/integration/__pycache__/
 test_data/
 # Generated performance data (MDT B-ALL-3)
 !docs/performance-baseline.md
+
+# Vitest coverage
+coverage/
