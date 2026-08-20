@@ -25,6 +25,10 @@
     "onStartup": true
   },
   "contracts": {
-    "tools": []
+    "tools": [
+      "rl_learning_status",
+      "rl_get_learned_rules",
+      "rl_apply_policy"
+    ]
   }
 }
