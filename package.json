@@ -1,7 +1,7 @@
 {
-  "name": "claw-rl",
+  "name": "@opensourceclaw/claw-rl",
   "version": "6.4.0",
-  "description": "OpenClaw-RL \u81ea\u6211\u6539\u8fdb\u6838\u5fc3\u7cfb\u7edf",
+  "description": "OpenClaw-RL 自我改进核心系统",
   "main": "scripts/activate.sh",
   "scripts": {
     "activate": "bash scripts/activate.sh",
@@ -30,7 +30,7 @@
     "feedback": {
       "dedupWindowMs": 3600000,
       "rewardMapping": {
-        "success": 1.0,
+        "success": 1,
         "failure": -0.5,
         "timeout": -0.3,
         "efficiencyMaxBonus": 0.5
@@ -45,5 +45,9 @@
   },
   "author": "Friday + Peter",
   "license": "MIT",
-  "type": "module"
+  "type": "module",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  }
 }
