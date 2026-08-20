@@ -59,7 +59,7 @@ src/*.old/
 
 # Documentation (DO NOT commit to GitHub)
 # Exception: v2.0.0 migration docs
-docs/
+docs/*
 !docs/v2.0.0/
 workspace-test*/
 *.pyc
@@ -71,3 +71,5 @@ build/
 *.egg-info/
 tests/integration/__pycache__/
 test_data/
+# Generated performance data (MDT B-ALL-3)
+!docs/performance-baseline.md
