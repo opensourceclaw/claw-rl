@@ -23,5 +23,8 @@
   },
   "activation": {
     "onStartup": true
+  },
+  "contracts": {
+    "tools": []
   }
 }
