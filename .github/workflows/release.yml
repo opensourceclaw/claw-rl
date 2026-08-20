@@ -19,7 +19,7 @@ jobs:
           cache: npm
           registry-url: https://npm.pkg.github.com
       - run: npm ci
-
+      - run: npm run build
       - run: npm test -- --no-coverage
       - run: npm publish
         env:
