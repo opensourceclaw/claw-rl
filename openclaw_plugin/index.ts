@@ -24,7 +24,7 @@ export interface OpenClawPluginApi {
 
 export class RLPlugin {
   readonly id = "claw-rl";
-  readonly version = "6.4.0";
+  readonly version = "6.5.0";
   readonly kind = "rl";
 
   private engine: RuleEngine;
