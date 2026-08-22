@@ -30,6 +30,8 @@
     }
   },
   "devDependencies": {
+    "@earendil-works/pi-agent-core": "^0.84.2",
+    "@sinclair/typebox": "^0.34.52",
     "@types/node": "^25.9.2",
     "@vitest/coverage-v8": "^4.1.10",
     "typescript": "^5.0.0",
@@ -41,5 +43,12 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
     "access": "restricted"
+  },
+  "exports": {
+    "./pi": "./pi_plugin/index.ts",
+    ".": "dist/index.js"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-agent-core": "^0.84.2"
   }
 }
