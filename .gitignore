@@ -76,3 +76,9 @@ test_data/
 
 # Vitest coverage
 coverage/
+
+# Workspace / runtime artifacts (not repo content)
+.claw-mem-index/
+.devclaw/
+memory/
+node_modules/
