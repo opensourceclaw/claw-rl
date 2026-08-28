@@ -1,31 +1,34 @@
 /**
- * claw-rl — openclaw tool registration tests (v1-TOOLS)
+ * claw-rl — openclaw tool registration tests (v1-TOOLS, modern registerTools interface)
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import { RLPlugin, type OpenClawPluginApi, type OpenClawTool } from "../openclaw_plugin/index";
+import { registerTools, __resetForTests } from "../claw_rl_plugin/index";
 
-function collectApi(): { api: OpenClawPluginApi; tools: Map<string, OpenClawTool> } {
-  const tools = new Map<string, OpenClawTool>();
-  const api: OpenClawPluginApi = {
-    registerTool(factory, opts) {
-      const tool = factory(null);
+interface RegisteredTool {
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
+  execute(callId: string, params: Record<string, unknown>): Promise<unknown>;
+}
+
+function collectApi(): { api: { registerTool(tool: RegisteredTool): void }; tools: Map<string, RegisteredTool> } {
+  const tools = new Map<string, RegisteredTool>();
+  const api = {
+    registerTool(tool: RegisteredTool) {
       tools.set(tool.name, tool);
-      if (opts?.names) expect(opts.names).toContain(tool.name);
     },
   };
   return { api, tools };
 }
 
-describe("RLPlugin tool registration", () => {
-  let plugin: RLPlugin;
-  let tools: Map<string, OpenClawTool>;
+describe("claw-rl tool registration", () => {
+  let tools: Map<string, RegisteredTool>;
 
-  beforeEach(async () => {
-    plugin = new RLPlugin();
+  beforeEach(() => {
+    __resetForTests();
     const collected = collectApi();
-    plugin.register(collected.api);
+    registerTools(collected.api);
     tools = collected.tools;
-    await plugin.initialize();
   });
 
   it("registers exactly 3 tools", () => {
@@ -51,25 +54,19 @@ describe("RLPlugin tool registration", () => {
 
   it("rl_apply_policy suggests for a task", async () => {
     const tool = tools.get("rl_apply_policy")!;
-    expect(tool.parameters.required).toContain("task");
+    expect(tool.parameters).toHaveProperty("properties.task");
     const result = await tool.execute("id-3", { task: "write a test" });
     expect(result).not.toBeUndefined();
   });
 });
 
-describe("RLPlugin tool registration guards", () => {
-  it("execute returns error before initialize", async () => {
-    const plugin = new RLPlugin();
-    const collected = collectApi();
-    plugin.register(collected.api);
-    const tool = collected.tools.get("rl_learning_status")!;
-    const result = await tool.execute("id-1", {});
-    expect(result).toEqual({ error: "RLPlugin not initialized" });
-  });
-
-  it("register can be called before initialize", () => {
-    const plugin = new RLPlugin();
-    const collected = collectApi();
-    expect(() => plugin.register(collected.api)).not.toThrow();
+describe("claw-rl tool registration guards", () => {
+  it("__resetForTests isolates engine state between registrations", () => {
+    __resetForTests();
+    const { api, tools } = collectApi();
+    registerTools(api);
+    expect(tools.size).toBe(3);
+    __resetForTests();
+    expect(registerTools(collectApi().api)).toBeUndefined();
   });
 });

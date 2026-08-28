@@ -1,4 +1,4 @@
-// Copyright 2026 Peter Cheng
+// Copyright 2026 OpenSourceClaw Contributors
 import { describe, it, expect } from "vitest";
 import {
   TemporalPatternRecognizer,

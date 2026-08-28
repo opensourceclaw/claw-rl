@@ -211,7 +211,7 @@ git pull origin v0.5.0-python-migration
 
 ## 📝 License
 
-Copyright 2026 Peter Cheng
+Copyright 2026 OpenSourceClaw Contributors
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.

@@ -5,7 +5,7 @@
   "name": "Claw RL Module",
   "description": "Reinforcement learning system for OpenClaw agents (Local-First)",
   "author": "OpenClaw Team",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/opensourceclaw/claw-rl"
@@ -16,9 +16,9 @@
     "rl-reward",
     "policy-optimize"
   ],
-  "entry": "./openclaw_plugin/index.ts",
+  "entry": "./claw_rl_plugin/index.ts",
   "exports": {
-    ".": "./openclaw_plugin/index.ts",
+    ".": "./dist/index.js",
     "./types": "./src/types.ts"
   },
   "activation": {

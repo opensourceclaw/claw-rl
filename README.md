@@ -93,4 +93,4 @@ pytest --cov=src/claw_rl
 
 ## License
 
-MIT
+Apache-2.0
