@@ -38,15 +38,15 @@
     "vitest": "^4.1.8"
   },
   "author": "Friday + Peter",
-  "license": "MIT",
-  "type": "module",
+  "license": "Apache-2.0",
+  "type": "commonjs",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
     "access": "restricted"
   },
   "exports": {
     "./pi": "./pi_plugin/index.ts",
-    ".": "dist/index.js"
+    ".": "./dist/index.js"
   },
   "peerDependencies": {
     "@earendil-works/pi-agent-core": "^0.84.2"

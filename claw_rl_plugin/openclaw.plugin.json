@@ -41,10 +41,12 @@
   },
   "contracts": {
     "tools": [
-      "learning_status",
-      "collect_feedback",
-      "get_learned_rules"
+      "rl_learning_status",
+      "rl_get_learned_rules",
+      "rl_apply_policy"
     ]
   },
-  "kind": "learning"
+  "entry": "./index.ts",
+  "kind": "learning",
+  "license": "Apache-2.0"
 }
