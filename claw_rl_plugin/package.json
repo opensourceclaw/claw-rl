@@ -1,6 +1,6 @@
 {
   "name": "@opensourceclaw/openclaw-claw-rl",
-  "version": "5.8.0",
+  "version": "6.5.1",
   "description": "claw-rl - OpenClaw Self-Improvement Plugin (Local-First)",
   "main": "./index.ts",
   "types": "./index.ts",
