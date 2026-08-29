@@ -1,6 +1,6 @@
 {
   "name": "@opensourceclaw/claw-rl",
-  "version": "6.5.0",
+  "version": "6.5.1",
   "description": "OpenClaw-RL 自我改进核心系统",
   "main": "dist/index.js",
   "scripts": {
@@ -35,7 +35,8 @@
     "@types/node": "^25.9.2",
     "@vitest/coverage-v8": "^4.1.10",
     "typescript": "^5.0.0",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.8",
+    "openclaw": ">=2026.3.28"
   },
   "author": "Friday + Peter",
   "license": "Apache-2.0",
