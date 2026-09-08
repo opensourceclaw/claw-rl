@@ -34,9 +34,9 @@
     "@sinclair/typebox": "^0.34.52",
     "@types/node": "^25.9.2",
     "@vitest/coverage-v8": "^4.1.10",
+    "openclaw": ">=2026.3.28",
     "typescript": "^5.0.0",
-    "vitest": "^4.1.8",
-    "openclaw": ">=2026.3.28"
+    "vitest": "^4.1.8"
   },
   "author": "Friday + Peter",
   "license": "Apache-2.0",
@@ -51,5 +51,8 @@
   },
   "peerDependencies": {
     "@earendil-works/pi-agent-core": "^0.84.2"
+  },
+  "dependencies": {
+    "claw-graph": "npm:@opensourceclaw/claw-graph@^0.11.0"
   }
 }
