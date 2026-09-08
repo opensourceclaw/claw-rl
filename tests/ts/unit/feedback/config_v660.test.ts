@@ -37,6 +37,37 @@ describe("AutoFeedbackConfigLoader precisionContractWeight (v6.6.0 T1)", () => {
   });
 });
 
+describe("AutoFeedbackConfigLoader verifyShapingWeight (v6.6.0 T3)", () => {
+  const loader = new AutoFeedbackConfigLoader();
+
+  it("defaults to 0.05 (VERIFY_SHAPING_WEIGHT_DEFAULT)", () => {
+    expect(loader.load({}).feedback.verifyShapingWeight).toBe(0.05);
+  });
+
+  it("reads a custom in-range value", () => {
+    expect(loader.load({ feedback: { verifyShapingWeight: 0.2 } }).feedback.verifyShapingWeight).toBe(0.2);
+  });
+
+  it("clamps out-of-range values into [0,1]", () => {
+    expect(loader.load({ feedback: { verifyShapingWeight: 3 } }).feedback.verifyShapingWeight).toBe(1);
+    expect(loader.load({ feedback: { verifyShapingWeight: -1 } }).feedback.verifyShapingWeight).toBe(0);
+  });
+
+  it("rejects non-numeric values back to default", () => {
+    expect(loader.load({ feedback: { verifyShapingWeight: "high" } }).feedback.verifyShapingWeight).toBe(0.05);
+  });
+
+  it("collector-built deriver honors verifyShapingWeight from raw config", () => {
+    const collector = new AutoFeedbackCollector({ feedback: { verifyShapingWeight: 0.1 } });
+    const r = collector.deriverInstance.derive2d({
+      taskId: "t", success: true, durationMs: 60000,
+      precisionFace: { testsImproved: 1, testsRegressed: 0, contractRisk: 0 },
+      metadata: { verifyActions: { count: 1 } },
+    });
+    expect(r.score).toBe(0.562); // 0.462 + 0.1·1
+  });
+});
+
 describe("AutoFeedbackConfigLoader → SignalDeriver 配置透传 (v6.6.0 T1)", () => {
   it("collector-built deriver honors precisionContractWeight from raw config", () => {
     const collector = new AutoFeedbackCollector({ feedback: { precisionContractWeight: 0.8 } });

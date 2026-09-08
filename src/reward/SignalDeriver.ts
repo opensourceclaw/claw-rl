@@ -10,7 +10,8 @@ import {
   type TaskOutcome,
 } from "../feedback/types.js";
 import { SignalFusion } from "../feedback/signal_fusion.js";
-import { PRECISION_CONTRACT_WEIGHT_DEFAULT } from "./constants.js";
+import { PRECISION_CONTRACT_WEIGHT_DEFAULT, VERIFY_SHAPING_WEIGHT_DEFAULT } from "./constants.js";
+import { verifyBonus } from "./verify-shaping.js";
 
 /** v6.6.0: DerivedSignals 事实源移至 feedback/types.ts（FeedbackEntry.signals 引用），此处 re-export 保持既有导入路径 */
 export type { DerivedSignals } from "../feedback/types.js";
@@ -22,6 +23,8 @@ export type DeriverConfig = Partial<RewardMapping> & {
   efficiencyBaselineMs?: number;
   /** v6.6.0（T1）：precision 面 diffComponent 权重 [0,1]，缺省 0.3 */
   precisionContractWeight?: number;
+  /** v6.6.0（T3）：verify shaping 可加权重 [0,1]，缺省 0.05（保守） */
+  verifyShapingWeight?: number;
 };
 
 /** v6.6.0（T1）— derive2d() 的结构化返回。 */
@@ -52,6 +55,7 @@ export class SignalDeriver {
   private mapping: RewardMapping;
   private baselineMs: number;
   private precisionContractWeight: number;
+  private verifyShapingWeight: number;
   private fusion = new SignalFusion();
 
   constructor(config: DeriverConfig = {}) {
@@ -63,6 +67,9 @@ export class SignalDeriver {
     if (this.baselineMs <= 0) this.baselineMs = DEFAULT_EFFICIENCY_BASELINE_MS;
     this.precisionContractWeight = clamp01(
       config.precisionContractWeight ?? PRECISION_CONTRACT_WEIGHT_DEFAULT,
+    );
+    this.verifyShapingWeight = clamp01(
+      config.verifyShapingWeight ?? VERIFY_SHAPING_WEIGHT_DEFAULT,
     );
   }
 
@@ -120,6 +127,9 @@ export class SignalDeriver {
       score = Math.max(-1, base);
     } else {
       score = this.fusion.fuseHarmonic(rRecall, rPrecision);
+      // v6.6.0（T3）：verify shaping——只加不减（verifyBonus ≥ 0），先于 clamp；
+      // rRecall=0 路径不进 shaping（§5.3 分段一致）；无数据 → verifyBonus 0
+      score += this.verifyShapingWeight * verifyBonus(this.verifyDensity(outcome));
     }
     return {
       rRecall,
@@ -141,6 +151,22 @@ export class SignalDeriver {
     return outcome.precisionFace
       ? { ...base, precision: this.computePrecision(outcome.precisionFace) }
       : base;
+  }
+
+  /**
+   * v6.6.0（T3）— §5.2 验证密度（次/分钟）：
+   * density = count / max(0.001, durationMs/60000)。metadata.verifyActions 缺失或
+   * count 非有限数 → NaN → verifyBonus 天然归 0（无需分支，不虚造）。
+   */
+  private verifyDensity(outcome: TaskOutcome): number {
+    const va = outcome.metadata?.verifyActions;
+    const count = va && typeof va === "object" && typeof (va as { count?: unknown }).count === "number"
+      ? (va as { count: number }).count
+      : Number.NaN;
+    const dur = typeof outcome.durationMs === "number" && Number.isFinite(outcome.durationMs)
+      ? outcome.durationMs
+      : 0;
+    return count / Math.max(0.001, dur / 60000);
   }
 
   /**

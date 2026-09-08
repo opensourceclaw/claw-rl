@@ -63,6 +63,8 @@ export interface AutoFeedbackConfig {
     rewardMapping: RewardMapping;
     /** v6.6.0（T1）：diffComponent vs contractRisk 的合成权重 [0,1]，缺省 0.3 */
     precisionContractWeight?: number;
+    /** v6.6.0（T3）：verify shaping 可加权重 [0,1]，缺省 0.05 */
+    verifyShapingWeight?: number;
   };
 }
 
