@@ -1,4 +1,5 @@
 /** claw-rl v6.2.0 — Auto-feedback configuration loading & validation */
+import { PRECISION_CONTRACT_WEIGHT_DEFAULT } from "../reward/constants.js";
 import { DEFAULT_DEDUP_WINDOW_MS, DEFAULT_REWARD_MAPPING, type AutoFeedbackConfig, type RewardMapping } from "./types.js";
 
 /**
@@ -22,6 +23,13 @@ export class AutoFeedbackConfigLoader {
       auto_feedback: typeof src.auto_feedback === "boolean" ? src.auto_feedback : true,
       feedback: {
         dedupWindowMs: this.positiveNumber(feedback.dedupWindowMs, DEFAULT_DEDUP_WINDOW_MS),
+        // v6.6.0（T1）：precision 面权重（bounds [0,1]，不进 RewardMapping——类型正交）
+        precisionContractWeight: this.boundedNumber(
+          feedback.precisionContractWeight,
+          PRECISION_CONTRACT_WEIGHT_DEFAULT,
+          0,
+          1,
+        ),
         rewardMapping: {
           success: this.number(rewardMapping.success, DEFAULT_REWARD_MAPPING.success),
           failure: this.number(rewardMapping.failure, DEFAULT_REWARD_MAPPING.failure),
