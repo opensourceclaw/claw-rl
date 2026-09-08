@@ -1,0 +1,23 @@
+name: Debug Auth
+on: workflow_dispatch
+permissions:
+  contents: read
+  packages: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+    steps:
+      - name: Token identity & scopes
+        run: |
+          echo "== whoami =="
+          curl -s -H "Authorization: token $NODE_AUTH_TOKEN" https://api.github.com/user | grep '"login"'
+          echo "== scopes header =="
+          curl -s -I -H "Authorization: token $NODE_AUTH_TOKEN" https://api.github.com/user | grep -i x-oauth-scopes
+          echo "== package read test (claw-graph) =="
+          code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: token $NODE_AUTH_TOKEN" \
+            "https://npm.pkg.github.com/download/@opensourceclaw/claw-graph/0.11.0/22c9692d9d00a25cda9df3f1da1b299ccca49e3a")
+          echo "HTTP $code"
+          echo "== token type probe (fine-grained tokens get 404 on /user scopes) =="
+          curl -s -o /dev/null -w "user-api:%{http_code}\n" -H "Authorization: token $NODE_AUTH_TOKEN" https://api.github.com/user
