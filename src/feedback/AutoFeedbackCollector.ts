@@ -28,7 +28,11 @@ export class AutoFeedbackCollector {
   constructor(rawConfig?: unknown) {
     const cfg = new AutoFeedbackConfigLoader().load(rawConfig);
     this.enabled = cfg.auto_feedback;
-    this.deriver = new SignalDeriver(cfg.feedback.rewardMapping);
+    // v6.6.0（T1）：precision 面权重走配置链（缺省回落 loader 默认值）
+    this.deriver = new SignalDeriver({
+      ...cfg.feedback.rewardMapping,
+      precisionContractWeight: cfg.feedback.precisionContractWeight,
+    });
     this.dedup = new Deduplicator(cfg.feedback.dedupWindowMs);
   }
 
