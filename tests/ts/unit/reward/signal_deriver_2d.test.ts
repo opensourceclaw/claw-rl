@@ -170,6 +170,90 @@ describe("SignalDeriver.derive2d (v6.6.0 T1)", () => {
   });
 });
 
+describe("SignalDeriver.derive2d verify shaping (v6.6.0 T3)", () => {
+  const deriver = new SignalDeriver();
+  // base：success + diff 1 / risk 0 → rPrecision 0.3 → score 0.462（无 shaping）
+  const lowPrecision = {
+    precisionFace: { testsImproved: 1, testsRegressed: 0, contractRisk: 0 },
+  } as const;
+  const verifyAt = (count: number, durationMs = 60000): Partial<TaskOutcome> => ({
+    metadata: { verifyActions: { count } },
+    durationMs,
+  });
+
+  it("shaping lifts a successful task at target density (0.462 + 0.05·1 = 0.512)", () => {
+    const r = deriver.derive2d(outcome({ ...lowPrecision, ...verifyAt(1) }));
+    expect(r.score).toBe(0.512);
+  });
+
+  it("no verifyActions data → shaping 0 (reward identical to unshaped path)", () => {
+    const plain = deriver.derive2d(outcome(lowPrecision));
+    expect(plain.score).toBe(0.462);
+    expect(deriver.derive2d(outcome({ ...lowPrecision, metadata: {} })).score).toBe(0.462);
+  });
+
+  it("count 0 → shaping 0", () => {
+    expect(deriver.derive2d(outcome({ ...lowPrecision, ...verifyAt(0) })).score).toBe(0.462);
+  });
+
+  it("non-numeric count → shaping 0 (never guesses)", () => {
+    const r = deriver.derive2d(outcome({
+      ...lowPrecision,
+      metadata: { verifyActions: { count: "many" } },
+    }));
+    expect(r.score).toBe(0.462);
+  });
+
+  it("overloaded density (6/min ≥ cap 3) → bonus collapses to 0", () => {
+    expect(deriver.derive2d(outcome({ ...lowPrecision, ...verifyAt(6) })).score).toBe(0.462);
+  });
+
+  it("very fast task with count 1 (60/min) is overloaded → 0", () => {
+    expect(deriver.derive2d(outcome({ ...lowPrecision, ...verifyAt(1, 1000) })).score).toBe(0.462);
+  });
+
+  it("half-target density (count 1 @2min = 0.5/min) → half bonus: 0.462 + 0.05·0.5 = 0.487", () => {
+    const r = deriver.derive2d(outcome({ ...lowPrecision, ...verifyAt(1, 120000) }));
+    expect(r.score).toBe(0.487);
+  });
+
+  it("total reward clamps at 1.0 even at perfect precision + full bonus", () => {
+    const r = deriver.derive2d(outcome({
+      precisionFace: { testsImproved: 1, testsRegressed: 0, contractRisk: 1 },
+      ...verifyAt(1),
+    }));
+    expect(r.score).toBe(1.0); // 1 + 0.05 → clamp 1（对称 clamp 仅 derive2d 新路径，裁决 #3）
+  });
+
+  it("failure face never receives shaping (rRecall=0 path)", () => {
+    const o = outcome({ success: false, ...verifyAt(1) });
+    expect(deriver.derive2d(o).score).toBe(-0.5);
+  });
+
+  it("timeout face never receives shaping", () => {
+    const o = outcome({ timedOut: true, ...verifyAt(1) });
+    expect(deriver.derive2d(o).score).toBe(-0.3);
+  });
+
+  it("custom verifyShapingWeight scales the bonus", () => {
+    const d = new SignalDeriver({ verifyShapingWeight: 0.1 });
+    const r = d.derive2d(outcome({ ...lowPrecision, ...verifyAt(1) }));
+    expect(r.score).toBe(0.562); // 0.462 + 0.1·1
+  });
+
+  it("out-of-range verifyShapingWeight clamps into [0,1]", () => {
+    const over = new SignalDeriver({ verifyShapingWeight: 5 });
+    const perfect = { precisionFace: { testsImproved: 1, testsRegressed: 0, contractRisk: 1 } } as const;
+    // w=1：1 + 1·1 → clamp 1.0
+    expect(over.derive2d(outcome({ ...perfect, ...verifyAt(1) })).score).toBe(1.0);
+  });
+
+  it("shaping applies on top of the neutral no-face success score", () => {
+    const r = deriver.derive2d(outcome({ ...verifyAt(1) }));
+    expect(r.score).toBe(0.717); // harmonic(1,0.5)=0.667 + 0.05
+  });
+});
+
 describe("SignalDeriver.signals precision 子面 (v6.6.0 T1)", () => {
   const deriver = new SignalDeriver();
 

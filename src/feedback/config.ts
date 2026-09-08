@@ -1,5 +1,5 @@
 /** claw-rl v6.2.0 — Auto-feedback configuration loading & validation */
-import { PRECISION_CONTRACT_WEIGHT_DEFAULT } from "../reward/constants.js";
+import { PRECISION_CONTRACT_WEIGHT_DEFAULT, VERIFY_SHAPING_WEIGHT_DEFAULT } from "../reward/constants.js";
 import { DEFAULT_DEDUP_WINDOW_MS, DEFAULT_REWARD_MAPPING, type AutoFeedbackConfig, type RewardMapping } from "./types.js";
 
 /**
@@ -27,6 +27,13 @@ export class AutoFeedbackConfigLoader {
         precisionContractWeight: this.boundedNumber(
           feedback.precisionContractWeight,
           PRECISION_CONTRACT_WEIGHT_DEFAULT,
+          0,
+          1,
+        ),
+        // v6.6.0（T3）：verify shaping 权重（bounds [0,1]）
+        verifyShapingWeight: this.boundedNumber(
+          feedback.verifyShapingWeight,
+          VERIFY_SHAPING_WEIGHT_DEFAULT,
           0,
           1,
         ),
