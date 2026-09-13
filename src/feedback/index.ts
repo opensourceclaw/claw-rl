@@ -3,7 +3,7 @@ export { AutoFeedbackCollector } from "./AutoFeedbackCollector.js";
 export { Deduplicator } from "./Deduplicator.js";
 export { AutoFeedbackConfigLoader } from "./config.js";
 export { RetroAttribution } from "./retro_attribution.js";
-export type { AttributionRecord, RetroAttributionOptions } from "./retro_attribution.js";
+export type { AttributionRecord, HostRunContext, MultiHopAttributionOptions, RetroAttributionOptions } from "./retro_attribution.js";
 export { RetroStore } from "./retro_store.js";
 export type { RetroStoreOptions } from "./retro_store.js";
 export { DEFAULT_DEDUP_WINDOW_MS, DEFAULT_REWARD_MAPPING } from "./types.js";
