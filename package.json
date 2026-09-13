@@ -1,6 +1,6 @@
 {
   "name": "@opensourceclaw/claw-rl",
-  "version": "6.6.0",
+  "version": "6.7.0",
   "description": "OpenClaw-RL 自我改进核心系统",
   "main": "dist/index.js",
   "scripts": {
