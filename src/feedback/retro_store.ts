@@ -26,6 +26,8 @@ export class RetroStore {
   private records = new Map<string, AttributionRecord>();
   private file: string | null;
   private logger: Pick<Console, "warn">;
+  /** v6.7.0（L2）已见批集合：同一 regressionBatchId 重复 append 整批拒收（幂等强模式） */
+  private batches = new Set<string>();
 
   constructor(opts: RetroStoreOptions = {}) {
     this.file = opts.file ?? (process.env.NODE_ENV === "test" ? null : DEFAULT_FILE);
@@ -33,13 +35,29 @@ export class RetroStore {
     if (this.file) this.loadFromDisk();
   }
 
-  /** 记录全部 records（按 regressionEventId 去重），落盘；返回新增条数。 */
+  /**
+   * 记录全部 records：L1 按 regressionEventId 去重（v6.6.0）；v6.7.0（L2）批去重——
+   * 批内任一 record 的 regressionBatchId 已见过 → 整批拒收（返回 0 + warn），多跳链
+   * 重放不叠加。返回新增条数。
+   */
   recordAll(records: AttributionRecord[]): number {
+    const batchIds = new Set<string>();
+    for (const rec of records) {
+      const b = rec?.regressionBatchId;
+      if (typeof b === "string" && b) batchIds.add(b);
+    }
+    for (const b of batchIds) {
+      if (this.batches.has(b)) {
+        this.logger.warn(`[claw-rl] retro-store: batch ${b} already recorded — rejected (idempotent replay)`);
+        return 0;
+      }
+    }
     let added = 0;
     for (const rec of records) {
       if (!rec || typeof rec.regressionEventId !== "string" || !rec.regressionEventId) continue;
       if (this.records.has(rec.regressionEventId)) continue;
       this.records.set(rec.regressionEventId, rec);
+      if (typeof rec.regressionBatchId === "string" && rec.regressionBatchId) this.batches.add(rec.regressionBatchId);
       added++;
     }
     if (added > 0 && this.file) this.persist();
@@ -72,6 +90,8 @@ export class RetroStore {
       for (const rec of arr) {
         if (rec && typeof (rec as AttributionRecord).regressionEventId === "string") {
           this.records.set((rec as AttributionRecord).regressionEventId, rec as AttributionRecord);
+          const b = (rec as AttributionRecord).regressionBatchId;
+          if (typeof b === "string" && b) this.batches.add(b);
         }
       }
     } catch (err) {

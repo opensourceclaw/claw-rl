@@ -15,3 +15,7 @@ export const VERIFY_BONUS_HARD_CAP_MULTIPLIER = 3;
 export const REGRESSION_DISCOUNT_DEFAULT = 0.5;
 /** 待校准*（T2）：单条回归惩罚量级（× regressed 计数）——与 failure=-0.5 同尺度内 */
 export const REGRESSION_PENALTY_UNIT = 0.1;
+/** 已定（v6.7.0 T1）：多跳链批级惩罚封顶倍数（× UNIT × regressedCount）。默认截断
+ * （maxUpstream 3 / discount 0.5）下自然和 < 1×，本 cap 防参数组合（maxUpstream 调大 +
+ * discount→1）无界放大；2× 保证 testsRegressed ≤ 2 时总量 ≤ 0.4，不压过 failure=-0.5。 */
+export const REGRESSION_BATCH_PENALTY_CAP_MULTIPLIER = 2;
