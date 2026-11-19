@@ -3,6 +3,14 @@
   "version": "6.7.0",
   "description": "OpenClaw-RL 自我改进核心系统",
   "main": "dist/index.js",
+  "openclaw": {
+    "extensions": [
+      "./claw_rl_plugin/index.ts"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.3.28"
+    }
+  },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",

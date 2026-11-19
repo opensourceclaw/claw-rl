@@ -30,5 +30,14 @@
       "rl_get_learned_rules",
       "rl_apply_policy"
     ]
+  },
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "default": true
+      }
+    }
   }
 }
