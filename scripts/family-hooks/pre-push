@@ -1,0 +1,54 @@
+#!/bin/sh
+# pre-push-lite — B-tier family push gate (ADR-FAM-002; Peter 2026-11-28 01:18)
+#
+# Denies: non-fast-forward updates, force pushes, and branch deletions.
+# Warns:  sensitive paths (package.json / lockfile / .github/workflows) — never blocks.
+#
+# KNOWN BOUNDARY: `git push --no-verify` skips this hook silently with no local
+# trace. Server-side branch protection remains the final backstop (Phase C).
+#
+# Checked by scripts/family-hooks/check.sh (D2). POSIX sh (macOS bash3).
+# Zero cross-repo dependencies.
+
+ZERO=0000000000000000000000000000000000000000
+rc=0
+
+warn_sensitive() {
+  # $1=old-rev (non-zero) $2=new-rev
+  git diff --name-only "$1..$2" 2>/dev/null | while IFS= read -r f; do
+    case "$f" in
+      package.json|package-lock.json|.github/workflows/*|*/package.json|*/package-lock.json)
+        echo "[pre-push-lite] WARN: sensitive path in push: $f (non-blocking)" >&2
+        ;;
+    esac
+  done
+}
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  # Branch deletion: local side is all-zero. Denied (needs an explicit admin flow).
+  if [ "$local_sha" = "$ZERO" ]; then
+    if [ "$remote_sha" != "$ZERO" ]; then
+      echo "[pre-push-lite] PUSH REJECTED: deletion of $remote_ref is not allowed." >&2
+      rc=1
+    fi
+    continue
+  fi
+
+  # New remote ref (first push): nothing to be an ancestor of — allow.
+  if [ "$remote_sha" = "$ZERO" ]; then
+    continue
+  fi
+
+  # Fast-forward check. A force push is exactly a non-fast-forward update, so
+  # this single test covers both. Missing objects fail closed.
+  if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+    echo "[pre-push-lite] PUSH REJECTED: non-fast-forward update of $remote_ref" >&2
+    echo "  ($remote_sha -> $local_sha). Force pushes are not allowed; rebase and push again." >&2
+    rc=1
+    continue
+  fi
+
+  warn_sensitive "$remote_sha" "$local_sha"
+done
+
+exit $rc
