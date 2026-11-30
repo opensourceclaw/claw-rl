@@ -16,7 +16,7 @@
     "rl-reward",
     "policy-optimize"
   ],
-  "entry": "./claw_rl_plugin/index.ts",
+  "entry": "./claw_rl_plugin/dist/index.js",
   "exports": {
     ".": "./dist/index.js",
     "./types": "./src/types.ts"
