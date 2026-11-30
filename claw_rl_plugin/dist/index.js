@@ -11,6 +11,7 @@
  */
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.__resetForTests = __resetForTests;
+exports.toToolResult = toToolResult;
 exports.registerTools = registerTools;
 const typebox_1 = require("@sinclair/typebox");
 const plugin_entry_1 = require("openclaw/plugin-sdk/plugin-entry");
@@ -27,6 +28,17 @@ function getEngine() {
  */
 function __resetForTests() {
     engine = null;
+}
+/**
+ * OpenClaw 2026.11.5 validates every plugin tool result as MCP content blocks:
+ * `result.content` MUST be an array. Bare execute() returns are dropped by the
+ * marshaller (the session sees `content: undefined`), so every path returns
+ * this envelope — same contract as claw-mem's `toToolResult()`.
+ */
+function toToolResult(payload) {
+    return {
+        content: [{ type: "text", text: JSON.stringify(payload ?? {}) }],
+    };
 }
 // ============================================================================
 // Helper Functions
@@ -77,7 +89,7 @@ function registerTools(api) {
         description: "Get the current RL learning system status",
         parameters: typebox_1.Type.Object({}),
         async execute() {
-            return getEngine().state;
+            return toToolResult(getEngine().state);
         },
     });
     api.registerTool({
@@ -90,7 +102,7 @@ function registerTools(api) {
         async execute(_id, params) {
             const topK = params?.top_k ?? 10;
             const context = params?.context ? { context: params.context } : undefined;
-            return getEngine().getLearnedRules(topK, context);
+            return toToolResult(getEngine().getLearnedRules(topK, context));
         },
     });
     api.registerTool({
@@ -100,7 +112,7 @@ function registerTools(api) {
             task: typebox_1.Type.String({ description: "Task to apply policy to" }),
         }),
         async execute(_id, params) {
-            return getEngine().suggest(params.task);
+            return toToolResult(getEngine().suggest(params.task));
         },
     });
 }

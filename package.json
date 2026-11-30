@@ -5,7 +5,7 @@
   "main": "dist/index.js",
   "openclaw": {
     "extensions": [
-      "./claw_rl_plugin/index.ts"
+      "./claw_rl_plugin/dist/index.js"
     ],
     "compat": {
       "pluginApi": ">=2026.3.28"
@@ -15,9 +15,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "build": "tsc",
+    "build": "tsc && npm --prefix claw_rl_plugin run build",
     "build:watch": "tsc --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postinstall": "npm --prefix claw_rl_plugin install --ignore-scripts --no-audit --no-fund"
   },
   "config": {
     "enabled": true,
