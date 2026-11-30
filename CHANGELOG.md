@@ -1,3 +1,13 @@
+## [6.8.0] - 2026-11-30
+
+### Added
+
+- **reload.turnHandover (#20)** — manifest opts into OpenClaw 2026.11.5 turn handover on reload.
+
+### Fixed
+
+- **Source install (#19)** — entry/extensions point at the built `claw_rl_plugin/dist/index.js`; the root build wires the nested plugin, and a portable node rewrite replaces the BSD-only `sed` step.
+
 ## [6.5.0] - 2026-08-22
 
 ### Added
