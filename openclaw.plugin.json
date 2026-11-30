@@ -39,5 +39,8 @@
         "default": true
       }
     }
+  },
+  "reload": {
+    "turnHandover": true
   }
 }
