@@ -4,10 +4,29 @@
 
 import type { LearnedRule, RLFeedback, StrategySuggestion } from "../types";
 
+import fs from "node:fs";
+import path from "node:path";
+
+export interface RuleEngineOptions {
+  /** Directory where learned rules are persisted. In-memory only when omitted. */
+  workspaceDir?: string;
+  /** Test hook: skip persistence entirely. */
+  persist?: boolean;
+}
+
 export class RuleEngine {
   private rules: Map<string, LearnedRule> = new Map();
   private _totalFeedback = 0;
   private _successCount = 0;
+  private _lastLearnAt = 0;
+  private readonly storeFile: string | null;
+
+  constructor(opts: RuleEngineOptions = {}) {
+    const dir = opts.workspaceDir;
+    this.storeFile =
+      dir && opts.persist !== false ? path.join(dir, "learned-rules.json") : null;
+    if (this.storeFile) this.loadFromDisk();
+  }
 
   /** Collect feedback and try to learn rules. */
   collectFeedback(feedback: RLFeedback): void {
@@ -32,6 +51,8 @@ export class RuleEngine {
           hits: 1,
         });
       }
+      this._lastLearnAt = Date.now();
+      this.persist();
     }
   }
 
@@ -68,8 +89,47 @@ export class RuleEngine {
       successRate: this._totalFeedback > 0
         ? this._successCount / this._totalFeedback : 0,
       learnedRules: this.rules.size,
-      lastLearnAt: Date.now(),
+      lastLearnAt: this._lastLearnAt || Date.now(),
     };
+  }
+
+  /** Persist learned rules + counters so restarts keep their history. */
+  private persist(): void {
+    if (!this.storeFile) return;
+    try {
+      fs.mkdirSync(path.dirname(this.storeFile), { recursive: true });
+      const payload = {
+        version: 1,
+        totalFeedback: this._totalFeedback,
+        successCount: this._successCount,
+        lastLearnAt: this._lastLearnAt,
+        rules: [...this.rules.values()],
+      };
+      fs.writeFileSync(this.storeFile, JSON.stringify(payload, null, 2));
+    } catch {
+      // Persistence is best-effort; in-memory state remains complete.
+    }
+  }
+
+  private loadFromDisk(): void {
+    if (!this.storeFile || !fs.existsSync(this.storeFile)) return;
+    try {
+      const raw = JSON.parse(fs.readFileSync(this.storeFile, "utf8")) as {
+        totalFeedback?: number;
+        successCount?: number;
+        lastLearnAt?: number;
+        rules?: LearnedRule[];
+      };
+      this._totalFeedback = raw.totalFeedback ?? 0;
+      this._successCount = raw.successCount ?? 0;
+      this._lastLearnAt = raw.lastLearnAt ?? 0;
+      for (const rule of raw.rules ?? []) {
+        const key = this._taskKey(rule.content.replace(/^Pattern: /, "").split(" → ")[0]);
+        this.rules.set(key, rule);
+      }
+    } catch {
+      // Corrupt store: start clean rather than crash the plugin.
+    }
   }
 
   private _taskKey(task: string): string {

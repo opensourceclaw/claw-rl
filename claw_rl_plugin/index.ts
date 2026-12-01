@@ -16,8 +16,9 @@ import type { RLFeedback } from "../dist/types.js";
 
 // Lazy shared engine instance, used by both tools and hooks.
 let engine: RuleEngine | null = null;
+let engineOptions: { workspaceDir?: string } = {};
 function getEngine(): RuleEngine {
-  if (!engine) engine = new RuleEngine();
+  if (!engine) engine = new RuleEngine(engineOptions);
   return engine;
 }
 
@@ -137,6 +138,11 @@ export default definePluginEntry({
       topK: api.pluginConfig?.topK ?? 10,
       debug: api.pluginConfig?.debug ?? false,
     };
+
+    // Hand the configured workspace to the engine so learned rules survive
+    // restarts. The engine is a lazy singleton, so this must happen before
+    // any tool or hook calls getEngine().
+    engineOptions = { workspaceDir: config.workspaceDir };
 
     registerTools(api);
 

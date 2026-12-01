@@ -15,12 +15,13 @@ exports.toToolResult = toToolResult;
 exports.registerTools = registerTools;
 const typebox_1 = require("@sinclair/typebox");
 const plugin_entry_1 = require("openclaw/plugin-sdk/plugin-entry");
-const rule_engine_js_1 = require("../../dist/rules/rule_engine.js");
+const rule_engine_js_1 = require("../dist/rules/rule_engine.js");
 // Lazy shared engine instance, used by both tools and hooks.
 let engine = null;
+let engineOptions = {};
 function getEngine() {
     if (!engine)
-        engine = new rule_engine_js_1.RuleEngine();
+        engine = new rule_engine_js_1.RuleEngine(engineOptions);
     return engine;
 }
 /**
@@ -128,6 +129,10 @@ exports.default = (0, plugin_entry_1.definePluginEntry)({
             topK: api.pluginConfig?.topK ?? 10,
             debug: api.pluginConfig?.debug ?? false,
         };
+        // Hand the configured workspace to the engine so learned rules survive
+        // restarts. The engine is a lazy singleton, so this must happen before
+        // any tool or hook calls getEngine().
+        engineOptions = { workspaceDir: config.workspaceDir };
         registerTools(api);
         // ========================================================================
         // Hooks
