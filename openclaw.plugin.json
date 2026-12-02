@@ -1,6 +1,6 @@
 {
   "id": "claw-rl",
-  "version": "6.8.0",
+  "version": "6.8.1",
   "kind": "rl",
   "name": "Claw RL Module",
   "description": "Reinforcement learning system for OpenClaw agents (Local-First)",
