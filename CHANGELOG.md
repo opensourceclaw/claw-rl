@@ -1,3 +1,16 @@
+## [6.8.1] - 2026-12-02
+
+### Fixed
+
+- **Learned rules survive restarts (#22)** — `RuleEngine` was pure in-memory: every gateway restart reset `totalFeedback` / `learnedRules` to zero, and the configured `workspaceDir` was read into a config object the engine never used. Rules now hydrate from and persist to `<workspaceDir>/learned-rules.json`. Keys are stored explicitly (store `version: 2`) so a task containing `" → "` no longer reloads under a different key; writes go through a temp file plus rename; `lastLearnAt` reports `0` when nothing has ever been learned; failure-only counters persist too.
+- **Live learning actually triggers (#23)** — `message_received` read `event.message.content`, but OpenClaw 2026.11.13 types `PluginHookMessageReceivedEvent` as a flat `{ content, from, ... }`. Feedback extraction, the `session_start` rule ranking and task extraction now read `event.content` (legacy nested shape kept as fallback). The learned task is the real user text instead of the `"positive"` / `"negative"` tag.
+- **A throwing logger no longer breaks collection** — `RuleEngine` guards both `onWarn` call sites.
+- **CI catches stale committed dist** — the build rewrites `claw_rl_plugin/dist`; CI now fails when the committed copy differs from the build output.
+
+### Tests
+
+- `tests/ts/unit/rule_engine_persistence.test.ts` (16) and `tests/plugin-hooks.test.ts` (7): persistence round-trip, key stability for `" → "` / CJK / unicode tasks, negative counters, corrupt and half-valid stores, atomic write, unwritable dir, official flat hook shape, legacy shape, array content, throwing warn sink.
+
 ## [6.8.0] - 2026-11-30
 
 ### Added
