@@ -19,4 +19,9 @@ jobs:
           cache: "npm"
       - run: npm ci
       - run: npm run build
+      # The build regenerates claw_rl_plugin/dist; a committed dist that does not
+      # match the build output means the plugin may ship a stale/broken entry
+      # (that exact drift broke gateway startup once). Fail instead of hiding it.
+      - name: Verify committed plugin dist matches build
+        run: git diff --exit-code -- claw_rl_plugin/dist/
       - run: npm test

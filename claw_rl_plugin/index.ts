@@ -12,12 +12,14 @@
 import { Type } from "@sinclair/typebox";
 import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { RuleEngine } from "../dist/rules/rule_engine.js";
+import type { RuleEngineOptions } from "../dist/rules/rule_engine.js";
 import type { RLFeedback } from "../dist/types.js";
 
 // Lazy shared engine instance, used by both tools and hooks.
 let engine: RuleEngine | null = null;
+let engineOptions: RuleEngineOptions = {};
 function getEngine(): RuleEngine {
-  if (!engine) engine = new RuleEngine();
+  if (!engine) engine = new RuleEngine(engineOptions);
   return engine;
 }
 
@@ -26,6 +28,7 @@ function getEngine(): RuleEngine {
  */
 export function __resetForTests(): void {
   engine = null;
+  engineOptions = {};
 }
 
 /**
@@ -136,6 +139,14 @@ export default definePluginEntry({
       autoLearn: api.pluginConfig?.autoLearn ?? true,
       topK: api.pluginConfig?.topK ?? 10,
       debug: api.pluginConfig?.debug ?? false,
+    };
+
+    // Hand the configured workspace to the engine so learned rules survive
+    // restarts. The engine is a lazy singleton, so this must happen before
+    // any tool or hook calls getEngine().
+    engineOptions = {
+      workspaceDir: config.workspaceDir,
+      onWarn: (message: string) => api.logger?.warn?.(message),
     };
 
     registerTools(api);
