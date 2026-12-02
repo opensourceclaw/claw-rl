@@ -29,6 +29,7 @@ function getEngine() {
  */
 function __resetForTests() {
     engine = null;
+    engineOptions = {};
 }
 /**
  * OpenClaw 2026.11.5 validates every plugin tool result as MCP content blocks:
@@ -132,7 +133,10 @@ exports.default = (0, plugin_entry_1.definePluginEntry)({
         // Hand the configured workspace to the engine so learned rules survive
         // restarts. The engine is a lazy singleton, so this must happen before
         // any tool or hook calls getEngine().
-        engineOptions = { workspaceDir: config.workspaceDir };
+        engineOptions = {
+            workspaceDir: config.workspaceDir,
+            onWarn: (message) => api.logger?.warn?.(message),
+        };
         registerTools(api);
         // ========================================================================
         // Hooks

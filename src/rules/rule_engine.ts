@@ -12,7 +12,20 @@ export interface RuleEngineOptions {
   workspaceDir?: string;
   /** Test hook: skip persistence entirely. */
   persist?: boolean;
+  /** Optional sink for persistence/load problems. Silent when omitted. */
+  onWarn?: (message: string) => void;
 }
+
+/** On-disk shape. Keys are stored explicitly so reload never re-derives them. */
+interface StoreEntries {
+  version: 2;
+  totalFeedback: number;
+  successCount: number;
+  lastLearnAt: number;
+  rules: Array<{ key: string; rule: LearnedRule }>;
+}
+
+const STORE_VERSION = 2;
 
 export class RuleEngine {
   private rules: Map<string, LearnedRule> = new Map();
@@ -20,9 +33,11 @@ export class RuleEngine {
   private _successCount = 0;
   private _lastLearnAt = 0;
   private readonly storeFile: string | null;
+  private readonly onWarn: ((message: string) => void) | undefined;
 
   constructor(opts: RuleEngineOptions = {}) {
     const dir = opts.workspaceDir;
+    this.onWarn = opts.onWarn;
     this.storeFile =
       dir && opts.persist !== false ? path.join(dir, "learned-rules.json") : null;
     if (this.storeFile) this.loadFromDisk();
@@ -52,8 +67,10 @@ export class RuleEngine {
         });
       }
       this._lastLearnAt = Date.now();
-      this.persist();
     }
+
+    // Counters change on every feedback, success or not — persist once, here.
+    this.persist();
   }
 
   /** Get learned rules sorted by relevance + confidence. */
@@ -89,46 +106,77 @@ export class RuleEngine {
       successRate: this._totalFeedback > 0
         ? this._successCount / this._totalFeedback : 0,
       learnedRules: this.rules.size,
-      lastLearnAt: this._lastLearnAt || Date.now(),
+      // 0 means "never learned"; do not fake freshness.
+      lastLearnAt: this._lastLearnAt,
     };
   }
 
   /** Persist learned rules + counters so restarts keep their history. */
   private persist(): void {
     if (!this.storeFile) return;
+    const tmp = `${this.storeFile}.tmp`;
     try {
       fs.mkdirSync(path.dirname(this.storeFile), { recursive: true });
-      const payload = {
-        version: 1,
+      const payload: StoreEntries = {
+        version: STORE_VERSION,
         totalFeedback: this._totalFeedback,
         successCount: this._successCount,
         lastLearnAt: this._lastLearnAt,
-        rules: [...this.rules.values()],
+        rules: [...this.rules.entries()].map(([key, rule]) => ({ key, rule })),
       };
-      fs.writeFileSync(this.storeFile, JSON.stringify(payload, null, 2));
-    } catch {
+      fs.writeFileSync(tmp, JSON.stringify(payload, null, 2));
+      // Same-directory rename is atomic on POSIX; a crash leaves either the
+      // old file or the new one, never a truncated JSON body.
+      fs.renameSync(tmp, this.storeFile);
+    } catch (err) {
+      try {
+        fs.rmSync(tmp, { force: true });
+      } catch {
+        // Nothing further to do; the original file is untouched.
+      }
       // Persistence is best-effort; in-memory state remains complete.
+      this.onWarn?.(`[claw-rl] rule store persist failed: ${String(err)}`);
     }
   }
 
   private loadFromDisk(): void {
     if (!this.storeFile || !fs.existsSync(this.storeFile)) return;
     try {
-      const raw = JSON.parse(fs.readFileSync(this.storeFile, "utf8")) as {
-        totalFeedback?: number;
-        successCount?: number;
-        lastLearnAt?: number;
-        rules?: LearnedRule[];
-      };
-      this._totalFeedback = raw.totalFeedback ?? 0;
-      this._successCount = raw.successCount ?? 0;
-      this._lastLearnAt = raw.lastLearnAt ?? 0;
-      for (const rule of raw.rules ?? []) {
-        const key = this._taskKey(rule.content.replace(/^Pattern: /, "").split(" → ")[0]);
-        this.rules.set(key, rule);
+      const raw = JSON.parse(fs.readFileSync(this.storeFile, "utf8")) as Partial<StoreEntries>;
+      const entries = raw?.rules;
+      // Validate the whole file before touching state: a half-valid store
+      // would otherwise leave counters loaded but rules missing.
+      if (raw?.version !== STORE_VERSION || !Array.isArray(entries)) {
+        throw new Error(`unsupported or malformed store (version=${String(raw?.version)})`);
       }
-    } catch {
+      const next = new Map<string, LearnedRule>();
+      for (const entry of entries) {
+        if (!entry || typeof entry.key !== "string" || !entry.key) {
+          throw new Error("store entry missing key");
+        }
+        const rule = entry.rule;
+        if (
+          !rule ||
+          typeof rule.ruleId !== "string" ||
+          typeof rule.content !== "string" ||
+          typeof rule.confidence !== "number" ||
+          typeof rule.hits !== "number"
+        ) {
+          throw new Error(`store entry ${entry.key} malformed`);
+        }
+        next.set(entry.key, rule);
+      }
+      this.rules = next;
+      this._totalFeedback = Number.isFinite(raw.totalFeedback) ? Number(raw.totalFeedback) : 0;
+      this._successCount = Number.isFinite(raw.successCount) ? Number(raw.successCount) : 0;
+      this._lastLearnAt = Number.isFinite(raw.lastLearnAt) ? Number(raw.lastLearnAt) : 0;
+    } catch (err) {
       // Corrupt store: start clean rather than crash the plugin.
+      this.rules = new Map();
+      this._totalFeedback = 0;
+      this._successCount = 0;
+      this._lastLearnAt = 0;
+      this.onWarn?.(`[claw-rl] rule store unreadable, starting clean: ${String(err)}`);
     }
   }
 
