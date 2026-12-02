@@ -7,19 +7,19 @@
   "agents": {
     "A": {
       "name": "Friday",
-      "role": "Project/Product management, Planning, Architecture, Code review, Release, Git commit"
+      "role": "Product management, Planning, Architecture, Code review (DevAgent)"
     },
     "B": {
       "name": "Jarvis",
-      "role": "Implementation, Unit/Integration tests"
+      "role": "Implementation, Unit/Integration tests (ProductAgent)"
     },
     "C": {
       "name": "Edith",
-      "role": "Independent QC, System tests, Acceptance"
+      "role": "Release, Deploy, Operate (ReleaseAgent)"
     },
     "D": {
       "name": "Karen",
-      "role": "Deploy, Operate, Release"
+      "role": "QA, Independent QC, System tests, Acceptance (TestAgent)"
     },
     "Owner": {
       "name": "Peter",
@@ -73,7 +73,17 @@
     "interval": 30000
   },
   "pipeline": {
-    "stages": ["PLAN", "CODE", "BUILD", "TEST", "RELEASE", "DEPLOY", "OPERATE", "OBSERVE", "GOVERN"],
+    "stages": [
+      "PLAN",
+      "CODE",
+      "BUILD",
+      "TEST",
+      "RELEASE",
+      "DEPLOY",
+      "OPERATE",
+      "OBSERVE",
+      "GOVERN"
+    ],
     "currentStage": "PLAN"
   }
 }
