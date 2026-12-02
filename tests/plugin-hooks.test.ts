@@ -147,14 +147,42 @@ describe("claw-rl hooks — official event shape", () => {
     expect(fs.existsSync(path.join(dir, "learned-rules.json"))).toBe(false);
   });
 
-  it("does not throw when the logger.warn throws", async () => {
+  it("stays silent (no throw) when the logger.warn throws during persist failure", async () => {
     __resetForTests();
     const blocker = path.join(os.tmpdir(), `claw-rl-block-${Date.now()}`);
     fs.writeFileSync(blocker, "x");
-    const bad = makeHarness(path.join(blocker, "nested"));
-    // Replace the engine's warn sink with a throwing one via a fresh harness.
+
+    const tools = new Map<string, any>();
+    const hooks = new Map<string, HookFn[]>();
+    const api = {
+      pluginConfig: {
+        workspaceDir: path.join(blocker, "nested"),
+        autoInject: true,
+        autoLearn: true,
+        topK: 10,
+      },
+      registerTool(tool: any) {
+        tools.set(tool.name, tool);
+      },
+      on(name: string, fn: HookFn) {
+        hooks.set(name, [...(hooks.get(name) ?? []), fn]);
+      },
+      registerService() {},
+      logger: {
+        info() {},
+        error() {},
+        warn() {
+          throw new Error("logger exploded");
+        },
+      },
+    };
+    (plugin as any).register(api);
+
     await expect(
-      fire(bad.hooks, "message_received", { content: "thanks", from: "owner" }),
+      fire(hooks, "message_received", { content: "thanks", from: "owner" }),
     ).resolves.not.toThrow();
+
+    const result = await tools.get("rl_learning_status")!.execute("id", {});
+    expect(payloadOf(result).totalFeedback).toBe(1);
   });
 });
