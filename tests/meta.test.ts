@@ -19,10 +19,24 @@ function makeBatch(taskId: string, domain: string, n = 10): TaskBatch {
   return { taskId, domain, supportSet: support, querySet: query };
 }
 
+/**
+ * Deterministic support set (mulberry32). The convergence comparison below
+ * ("more examples -> fewer adaptation steps") is a relative assertion on the
+ * number of steps the optimizer takes; with Math.random() inputs the two arms
+ * occasionally land on the same step count and the +2 slack is exceeded
+ * (observed on Node 22 CI: expected 5 to be less than or equal to 4).
+ */
 function makeSupport(n: number): Array<{ input: number[]; output: number }> {
+  let seed = 0x9e3779b9;
+  const rand = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   const s: Array<{ input: number[]; output: number }> = [];
   for (let i = 0; i < n; i++) {
-    const inp = [Math.random(), Math.random(), Math.random(), Math.random()];
+    const inp = [rand(), rand(), rand(), rand()];
     s.push({ input: inp, output: inp[0] + inp[1] > 1 ? 1 : 0 });
   }
   return s;
