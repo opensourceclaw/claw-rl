@@ -61,23 +61,35 @@ function getTextContent(content) {
     return "";
 }
 /**
+ * Read the user text out of a hook event.
+ *
+ * OpenClaw 2026.11.13 defines `PluginHookMessageReceivedEvent` as a flat
+ * object: `{ content, from, ... }` (see PluginHookInboundMessageFacts).
+ * Older/embedded shapes nested it as `{ message: { content } }`. Read the
+ * official field first and keep the nested path only as a fallback.
+ */
+function getEventText(event) {
+    const flat = getTextContent(event?.content);
+    if (flat)
+        return flat;
+    return getTextContent(event?.message?.content);
+}
+/**
  * Extract feedback from event
  */
 function extractFeedbackFromEvent(event) {
-    if (event?.message?.content) {
-        const textContent = getTextContent(event.message.content);
-        if (!textContent)
-            return null;
-        const content = textContent.toLowerCase();
-        if (content.includes("\u{1F44D}") || content.includes("good") || content.includes("thanks")) {
-            return { feedback: "positive", context: event };
-        }
-        if (content.includes("\u{1F44E}") || content.includes("bad") || content.includes("wrong")) {
-            return { feedback: "negative", context: event };
-        }
-        if (content.includes("no,") || content.includes("actually,") || content.includes("instead,")) {
-            return { feedback: "correction", context: event };
-        }
+    const textContent = getEventText(event);
+    if (!textContent)
+        return null;
+    const content = textContent.toLowerCase();
+    if (content.includes("\u{1F44D}") || content.includes("good") || content.includes("thanks")) {
+        return { feedback: "positive", context: event };
+    }
+    if (content.includes("\u{1F44E}") || content.includes("bad") || content.includes("wrong")) {
+        return { feedback: "negative", context: event };
+    }
+    if (content.includes("no,") || content.includes("actually,") || content.includes("instead,")) {
+        return { feedback: "correction", context: event };
     }
     return null;
 }
@@ -135,7 +147,15 @@ exports.default = (0, plugin_entry_1.definePluginEntry)({
         // any tool or hook calls getEngine().
         engineOptions = {
             workspaceDir: config.workspaceDir,
-            onWarn: (message) => api.logger?.warn?.(message),
+            onWarn: (message) => {
+                // A throwing logger must never break feedback collection.
+                try {
+                    api.logger?.warn?.(message);
+                }
+                catch {
+                    // ignore
+                }
+            },
         };
         registerTools(api);
         // ========================================================================
@@ -146,7 +166,7 @@ exports.default = (0, plugin_entry_1.definePluginEntry)({
             api.on("session_start", async (event, ctx) => {
                 try {
                     const rules = getEngine().getLearnedRules(config.topK, {
-                        context: getTextContent(event?.message?.content),
+                        context: getEventText(event),
                     });
                     if (rules.length > 0) {
                         api.logger.info(`[claw-rl] Loaded ${rules.length} rules for session`);
@@ -164,13 +184,12 @@ exports.default = (0, plugin_entry_1.definePluginEntry)({
                 if (!feedbackData)
                     return;
                 try {
+                    const task = getEventText(event) || feedbackData.feedback;
                     const feedback = {
-                        task: typeof feedbackData.context?.message?.content === "string"
-                            ? feedbackData.context.message.content
-                            : feedbackData.feedback,
+                        task,
                         result: feedbackData.feedback,
                         success: feedbackData.feedback === "positive",
-                        tool: feedbackData.context?.tool,
+                        tool: event?.tool ?? event?.metadata?.tool,
                     };
                     getEngine().collectFeedback(feedback);
                 }

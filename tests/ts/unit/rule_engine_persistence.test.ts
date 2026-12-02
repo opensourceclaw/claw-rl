@@ -186,6 +186,38 @@ describe("RuleEngine persistence", () => {
     expect(warns.length).toBeGreaterThan(0);
   });
 
+  // S3 follow-up: a throwing warning sink must not break feedback collection.
+  it("still collects feedback when onWarn itself throws", () => {
+    const blocker = path.join(dir, "other-file-not-dir");
+    fs.writeFileSync(blocker, "x");
+    const engine = new RuleEngine({
+      workspaceDir: path.join(blocker, "nested"),
+      onWarn: () => {
+        throw new Error("onWarn exploded");
+      },
+    });
+    expect(() =>
+      engine.collectFeedback({ task: "thanks", success: true, tool: "exec" } as never),
+    ).not.toThrow();
+    expect(engine.state.totalFeedback).toBe(1);
+    expect(engine.state.learnedRules).toBe(1);
+  });
+
+  it("still starts clean when onWarn throws on a corrupt store", () => {
+    const file = path.join(dir, STORE);
+    fs.writeFileSync(file, "{not json");
+    let engine!: RuleEngine;
+    expect(() => {
+      engine = new RuleEngine({
+        workspaceDir: dir,
+        onWarn: () => {
+          throw new Error("onWarn exploded");
+        },
+      });
+    }).not.toThrow();
+    expect(engine.state.totalFeedback).toBe(0);
+  });
+
   // Regression guard: no workspaceDir / persist:false must match old behaviour.
   it("stays in-memory when workspaceDir is omitted", () => {
     const a = new RuleEngine();

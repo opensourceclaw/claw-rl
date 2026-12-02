@@ -135,7 +135,13 @@ export class RuleEngine {
         // Nothing further to do; the original file is untouched.
       }
       // Persistence is best-effort; in-memory state remains complete.
-      this.onWarn?.(`[claw-rl] rule store persist failed: ${String(err)}`);
+      // A warning sink that throws must not turn a failed write into a
+      // failed feedback collection.
+      try {
+        this.onWarn?.(`[claw-rl] rule store persist failed: ${String(err)}`);
+      } catch {
+        // ignore
+      }
     }
   }
 
@@ -176,7 +182,11 @@ export class RuleEngine {
       this._totalFeedback = 0;
       this._successCount = 0;
       this._lastLearnAt = 0;
-      this.onWarn?.(`[claw-rl] rule store unreadable, starting clean: ${String(err)}`);
+      try {
+        this.onWarn?.(`[claw-rl] rule store unreadable, starting clean: ${String(err)}`);
+      } catch {
+        // ignore
+      }
     }
   }
 
