@@ -4,6 +4,7 @@
 
 import type { LearnedRule, RLFeedback, StrategySuggestion } from "../types";
 
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -211,15 +212,16 @@ export class RuleEngine {
   }
 
   /**
-   * Stable key for a task. NFKD folds compatibility forms (full-width → ASCII)
-   * before lowercasing; `\p{L}` / `\p{N}` keep letters and digits from every
-   * script instead of collapsing them into a shared key (issue #26).
+   * Stable key for a task: the first 16 hex chars of a SHA-256 over the
+   * trimmed, lowercased task (first 80 chars). Distinct tasks stay distinct
+   * for every script and punctuation (issue #26), while case-only variants
+   * share a key. Slug normalisation can never be injective — collapsing runs
+   * of non-alphanumerics merged `Fix C++ build` with `Fix C# build`.
    */
   private _taskKey(task: string): string {
-    return task
-      .slice(0, 40)
-      .normalize("NFKD")
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, "_");
+    return createHash("sha256")
+      .update(task.trim().toLowerCase().slice(0, 80))
+      .digest("hex")
+      .slice(0, 16);
   }
 }

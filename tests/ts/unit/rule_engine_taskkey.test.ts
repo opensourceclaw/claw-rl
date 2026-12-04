@@ -59,30 +59,37 @@ describe("RuleEngine task keys (issue #26)", () => {
     expect(engine.suggest("发布到测试环境").recommendedTool).toBe("auto-detect");
   });
 
-  it("keeps ASCII semantics: lowercase + non-alphanumeric folding", () => {
+  it("groups tasks that differ only by case", () => {
     const engine = new RuleEngine();
-    engine.collectFeedback({ task: "Build TypeScript Project", success: true, tool: "tsc" });
-    engine.collectFeedback({ task: "build typescript project", success: true, tool: "tsc" });
-    engine.collectFeedback({ task: "build-typescript-project", success: true, tool: "tsc" });
+    engine.collectFeedback({ task: "Deploy", success: true, tool: "deploy" });
+    engine.collectFeedback({ task: "deploy", success: true, tool: "deploy" });
+    engine.collectFeedback({ task: "DEPLOY", success: true, tool: "deploy" });
 
     expect(engine.state.learnedRules).toBe(1);
     expect(engine.getLearnedRules(10)[0].hits).toBe(3);
+  });
+
+  // VETO regression: the previous slug folded `C++` and `C#` into one key.
+  it("keeps 'Fix C++ build' and 'Fix C# build' in separate rules", () => {
+    const engine = new RuleEngine();
+    engine.collectFeedback({ task: "Fix C++ build", success: true, tool: "clang++" });
+    engine.collectFeedback({ task: "Fix C# build", success: true, tool: "dotnet" });
+
+    expect(engine.state.learnedRules).toBe(2);
+    const rules = engine.getLearnedRules(10);
+    expect(rules).toHaveLength(2);
+    expect(rules.every((rule) => rule.hits === 1)).toBe(true);
+    expect(rules.some((rule) => rule.content.includes("Fix C++ build"))).toBe(true);
+    expect(rules.some((rule) => rule.content.includes("Fix C# build"))).toBe(true);
   });
 
   it("does not collide distinct ASCII tasks", () => {
     const engine = new RuleEngine();
     engine.collectFeedback({ task: "deploy production", success: true });
     engine.collectFeedback({ task: "deploy staging", success: true });
-    expect(engine.state.learnedRules).toBe(2);
-  });
-
-  it("normalises NFKD compatibility widths (full-width → half-width)", () => {
-    const engine = new RuleEngine();
-    engine.collectFeedback({ task: "ＨＥＬＬＯ　ＷＯＲＬＤ", success: true, tool: "exec" });
-    engine.collectFeedback({ task: "hello world", success: true, tool: "exec" });
-
-    expect(engine.state.learnedRules).toBe(1);
-    expect(engine.getLearnedRules(10)[0].hits).toBe(2);
+    engine.collectFeedback({ task: "foo bar", success: true });
+    engine.collectFeedback({ task: "foo  bar", success: true });
+    expect(engine.state.learnedRules).toBe(4);
   });
 });
 
