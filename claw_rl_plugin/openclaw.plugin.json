@@ -49,5 +49,5 @@
   "entry": "./index.ts",
   "kind": "learning",
   "license": "Apache-2.0",
-  "version": "6.8.1"
+  "version": "6.8.2"
 }
