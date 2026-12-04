@@ -101,7 +101,7 @@ describe("claw-rl hooks — official event shape", () => {
     const file = path.join(dir, "learned-rules.json");
     expect(fs.existsSync(file)).toBe(true);
     const store = JSON.parse(fs.readFileSync(file, "utf8"));
-    expect(store.version).toBe(2);
+    expect(store.version).toBe(3);
     expect(store.rules).toHaveLength(1);
     // The task must come from event.content, not a fallback label.
     expect(store.rules[0].rule.content).toContain("good job, thanks");
