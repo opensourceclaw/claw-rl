@@ -7,7 +7,7 @@
 *Local-First Self-Improvement · Pattern Recognition · Gated Policy Optimization*
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Version](https://img.shields.io/badge/Version-6.8.1-blue.svg)](https://github.com/opensourceclaw/claw-rl/releases)
+[![Version](https://img.shields.io/badge/Version-6.8.2-blue.svg)](https://github.com/opensourceclaw/claw-rl/releases)
 [![CI](https://github.com/opensourceclaw/claw-rl/actions/workflows/ci.yml/badge.svg)](https://github.com/opensourceclaw/claw-rl/actions/workflows/ci.yml)
 
 </div>
