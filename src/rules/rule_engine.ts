@@ -18,14 +18,21 @@ export interface RuleEngineOptions {
 
 /** On-disk shape. Keys are stored explicitly so reload never re-derives them. */
 interface StoreEntries {
-  version: 2;
+  version: 3;
   totalFeedback: number;
   successCount: number;
   lastLearnAt: number;
   rules: Array<{ key: string; rule: LearnedRule }>;
 }
 
-const STORE_VERSION = 2;
+const STORE_VERSION = 3;
+/** v6.8.1 wrote version 2 with ASCII-only keys that cannot be re-derived. */
+const LEGACY_STORE_VERSION = 2;
+
+/** Untrusted on-disk shape; every field is validated before use. */
+interface RawStoreEntries extends Partial<Omit<StoreEntries, "version">> {
+  version?: number;
+}
 
 export class RuleEngine {
   private rules: Map<string, LearnedRule> = new Map();
@@ -148,7 +155,16 @@ export class RuleEngine {
   private loadFromDisk(): void {
     if (!this.storeFile || !fs.existsSync(this.storeFile)) return;
     try {
-      const raw = JSON.parse(fs.readFileSync(this.storeFile, "utf8")) as Partial<StoreEntries>;
+      const raw = JSON.parse(fs.readFileSync(this.storeFile, "utf8")) as RawStoreEntries;
+      if (raw?.version === LEGACY_STORE_VERSION) {
+        // v2 keys were derived with the ASCII-only _taskKey and cannot be
+        // reliably re-derived from rule.content, so reset once and rewrite
+        // the store as v3 immediately. Waiting for the next feedback would
+        // re-run this migration on every start until something is learned.
+        this.reset();
+        this.persist();
+        return;
+      }
       const entries = raw?.rules;
       // Validate the whole file before touching state: a half-valid store
       // would otherwise leave counters loaded but rules missing.
@@ -178,10 +194,7 @@ export class RuleEngine {
       this._lastLearnAt = Number.isFinite(raw.lastLearnAt) ? Number(raw.lastLearnAt) : 0;
     } catch (err) {
       // Corrupt store: start clean rather than crash the plugin.
-      this.rules = new Map();
-      this._totalFeedback = 0;
-      this._successCount = 0;
-      this._lastLearnAt = 0;
+      this.reset();
       try {
         this.onWarn?.(`[claw-rl] rule store unreadable, starting clean: ${String(err)}`);
       } catch {
@@ -190,7 +203,23 @@ export class RuleEngine {
     }
   }
 
+  private reset(): void {
+    this.rules = new Map();
+    this._totalFeedback = 0;
+    this._successCount = 0;
+    this._lastLearnAt = 0;
+  }
+
+  /**
+   * Stable key for a task. NFKD folds compatibility forms (full-width → ASCII)
+   * before lowercasing; `\p{L}` / `\p{N}` keep letters and digits from every
+   * script instead of collapsing them into a shared key (issue #26).
+   */
   private _taskKey(task: string): string {
-    return task.slice(0, 40).toLowerCase().replace(/[^a-z0-9]/g, "_");
+    return task
+      .slice(0, 40)
+      .normalize("NFKD")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, "_");
   }
 }

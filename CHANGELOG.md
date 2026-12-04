@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+
+- **Non-ASCII tasks keep their own rule keys (#26)** — `RuleEngine._taskKey()` lowercased the task and replaced everything outside `[a-z0-9]` with `_`, so unrelated CJK tasks of the same length (e.g. `部署到生产环境` and `发布到测试环境`) shared one key and updated each other's rules. Keys are now derived with `normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "_")` (40-character cap kept), so letters and digits from every script survive and compatibility forms (full-width → half-width) fold together. The persistent rule store is bumped from `version: 2` to `version: 3`; a v2 store is reset once on load — old ASCII-only keys cannot be reliably re-derived — and the reset is written back to disk immediately.
+
 ## [6.8.1] - 2026-12-02
 
 ### Fixed
