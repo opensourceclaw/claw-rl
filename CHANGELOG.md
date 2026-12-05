@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Changed
+
+- **claw-rl loads from its compiled entry (#27)** — the plugin manifest now points at `claw_rl_plugin/dist/index.js` instead of `index.ts`, so the gateway no longer runs a TypeScript preparation pass over the plugin entry and the root declaration graph on startup. Registration emits its own timing line (`[claw-rl] entry loaded in …ms`) so load cost stays observable. `inbox/` and `.claw-rl/` are ignored as local governance/runtime artifacts.
+
 ## [6.8.2] - 2026-12-04
 
 ### Fixed
