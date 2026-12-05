@@ -2,8 +2,8 @@
   "name": "@opensourceclaw/openclaw-claw-rl",
   "version": "6.8.2",
   "description": "claw-rl - OpenClaw Self-Improvement Plugin (Local-First)",
-  "main": "./index.ts",
-  "types": "./index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc && node scripts/rewrite-dist-paths.mjs",
     "test": "node test/test_bridge.js",

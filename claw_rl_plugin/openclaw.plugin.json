@@ -46,7 +46,7 @@
       "rl_apply_policy"
     ]
   },
-  "entry": "./index.ts",
+  "entry": "./dist/index.js",
   "kind": "learning",
   "license": "Apache-2.0",
   "version": "6.8.2"

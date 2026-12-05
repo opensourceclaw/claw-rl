@@ -15,6 +15,10 @@ import { RuleEngine } from "../dist/rules/rule_engine.js";
 import type { RuleEngineOptions } from "../dist/rules/rule_engine.js";
 import type { RLFeedback } from "../dist/types.js";
 
+// v6.8.3: startup instrumentation — the host logs module preparation time;
+// this marker makes the plugin-side share visible in the gateway log.
+const MODULE_LOAD_STARTED_AT = Date.now();
+
 // Lazy shared engine instance, used by both tools and hooks.
 let engine: RuleEngine | null = null;
 let engineOptions: RuleEngineOptions = {};
@@ -145,6 +149,13 @@ export default definePluginEntry({
   name: "claw-rl Self-Improvement System",
   description: "Reinforcement learning system for OpenClaw agents (Direct TypeScript)",
   register(api: any) {
+    try {
+      api.logger?.info?.(
+        `[claw-rl] entry loaded in ${Date.now() - MODULE_LOAD_STARTED_AT}ms (dist entry)`
+      );
+    } catch {
+      // Logging must never block registration.
+    }
     const config = {
       workspaceDir: api.pluginConfig?.workspaceDir ?? api.config?.workspaceDir,
       autoInject: api.pluginConfig?.autoInject ?? true,

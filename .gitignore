@@ -1,3 +1,7 @@
+# Local governance / runtime artifacts
+inbox/
+.claw-rl/
+
 # Data files (user-specific)
 data/rewards/*.jsonl
 data/hints/*.jsonl
