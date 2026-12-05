@@ -16,6 +16,9 @@ exports.registerTools = registerTools;
 const typebox_1 = require("@sinclair/typebox");
 const plugin_entry_1 = require("openclaw/plugin-sdk/plugin-entry");
 const rule_engine_js_1 = require("../../dist/rules/rule_engine.js");
+// v6.8.3: startup instrumentation — the host logs module preparation time;
+// this marker makes the plugin-side share visible in the gateway log.
+const MODULE_LOAD_STARTED_AT = Date.now();
 // Lazy shared engine instance, used by both tools and hooks.
 let engine = null;
 let engineOptions = {};
@@ -135,6 +138,12 @@ exports.default = (0, plugin_entry_1.definePluginEntry)({
     name: "claw-rl Self-Improvement System",
     description: "Reinforcement learning system for OpenClaw agents (Direct TypeScript)",
     register(api) {
+        try {
+            api.logger?.info?.(`[claw-rl] entry loaded in ${Date.now() - MODULE_LOAD_STARTED_AT}ms (dist entry)`);
+        }
+        catch {
+            // Logging must never block registration.
+        }
         const config = {
             workspaceDir: api.pluginConfig?.workspaceDir ?? api.config?.workspaceDir,
             autoInject: api.pluginConfig?.autoInject ?? true,
