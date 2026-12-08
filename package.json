@@ -43,7 +43,7 @@
     "@sinclair/typebox": "^0.34.52",
     "@types/node": "^25.9.2",
     "@vitest/coverage-v8": "^4.1.11",
-    "openclaw": "^2026.9.2",
+    "openclaw": "2026.12.1",
     "typescript": "^5.0.0",
     "vitest": "^4.1.11"
   },
