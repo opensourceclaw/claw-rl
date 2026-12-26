@@ -42,10 +42,10 @@
     "@earendil-works/pi-agent-core": "^0.84.2",
     "@sinclair/typebox": "^0.34.52",
     "@types/node": "^25.9.2",
-    "@vitest/coverage-v8": "^4.1.11",
+    "@vitest/coverage-v8": "^4.1.12",
     "openclaw": "2026.9.2",
     "typescript": "^5.0.0",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "author": "Friday + Peter",
   "license": "Apache-2.0",
