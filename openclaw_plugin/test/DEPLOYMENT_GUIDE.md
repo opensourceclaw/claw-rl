@@ -1,30 +1,30 @@
-# claw-rl Plugin 安全部署指南
+# claw-rl Plugin Safe Deployment Guide
 
-## 测试结果
+## Test Results
 
-✅ 所有测试通过:
-- TypeScript 编译成功
-- Bridge 模块正常
-- JSON-RPC 通信测试通过 (6/6)
-- Plugin 元数据正常
-- 编译文件存在
+✅ All tests passed:
+- TypeScript compilation succeeded
+- Bridge module working
+- JSON-RPC communication tests passed (6/6)
+- Plugin metadata correct
+- Compiled files present
 
-## 安全部署步骤
+## Safe Deployment Steps
 
-### Step 1: 备份当前配置
+### Step 1: Back up the current configuration
 
 ```bash
 cp ~/.openclaw/openclaw.json ~/.openclaw/openclaw.json.backup.$(date +%Y%m%d_%H%M%S)
 ```
 
-### Step 2: 禁用 contextEngine slot
+### Step 2: Disable the contextEngine slot
 
-编辑 `~/.openclaw/openclaw.json`,确保:
+Edit `~/.openclaw/openclaw.json` and make sure:
 
 ```json
 {
   "plugins": {
-    "slots": {},  // 清空 slots,不替换 legacy context engine
+    "slots": {},  // Clear slots; do not replace the legacy context engine
     "entries": {
       "claw-rl": {
         "enabled": true,
@@ -35,39 +35,39 @@ cp ~/.openclaw/openclaw.json ~/.openclaw/openclaw.json.backup.$(date +%Y%m%d_%H%
 }
 ```
 
-### Step 3: 观察 OpenClaw 日志
+### Step 3: Watch the OpenClaw logs
 
-打开一个终端,持续观察日志:
+Open a terminal and keep watching the logs:
 
 ```bash
 openclaw logs --follow | grep -E "claw-rl|Context engine|registerContextEngine"
 ```
 
-### Step 4: 重启 OpenClaw Gateway
+### Step 4: Restart the OpenClaw Gateway
 
 ```bash
 openclaw gateway restart
 ```
 
-### Step 5: 验证 Plugin 状态
+### Step 5: Verify the plugin status
 
 ```bash
 openclaw plugins list | grep -A 3 "claw-rl"
 ```
 
-期望看到:
-- Status: `loaded` (不是 `disabled`)
-- 没有错误日志
+Expected output:
+- Status: `loaded` (not `disabled`)
+- No error logs
 
-### Step 6: 测试 Plugin 功能
+### Step 6: Test the plugin functionality
 
-在新的 OpenClaw 会话中,尝试调用 Tools:
+In a new OpenClaw session, try calling the tool:
 
 ```
 learning_status
 ```
 
-期望返回:
+Expected response:
 ```json
 {
   "initialized": true,
@@ -79,9 +79,9 @@ learning_status
 }
 ```
 
-### Step 7: 启用 contextEngine slot(可选)
+### Step 7: Enable the contextEngine slot (optional)
 
-如果 Step 6 成功,可以尝试启用 contextEngine:
+If Step 6 succeeds, you can try enabling contextEngine:
 
 ```json
 {
@@ -99,31 +99,31 @@ learning_status
 }
 ```
 
-然后重启 Gateway 并观察日志.
+Then restart the Gateway and watch the logs.
 
-## 回滚方案
+## Rollback Plan
 
-如果出现问题:
+If problems occur:
 
-1. 恢复备份配置:
+1. Restore the backup configuration:
    ```bash
    cp ~/.openclaw/openclaw.json.backup.XXXXXX ~/.openclaw/openclaw.json
    ```
 
-2. 重启 Gateway:
+2. Restart the Gateway:
    ```bash
    openclaw gateway restart
    ```
 
-3. 禁用 Plugin:
+3. Disable the plugin:
    ```bash
    openclaw plugins disable claw-rl
    ```
 
-## 已知问题
+## Known Issues
 
-1. **contextEngine slot 问题**:如果看到 `Context engine "claw-rl" is not registered`,说明 Context Engine 注册有问题,需要检查 API 签名.
+1. **contextEngine slot issue**: If you see `Context engine "claw-rl" is not registered`, there is a problem with Context Engine registration; check the API signature.
 
-2. **Hook 事件名称**:使用正确的事件名称(`session_start` 而不是 `before_session_start`).
+2. **Hook event names**: Use the correct event names (`session_start` instead of `before_session_start`).
 
-3. **Bridge 启动失败**:检查 PYTHONPATH 和 Python 路径配置.
+3. **Bridge fails to start**: Check PYTHONPATH and the Python path configuration.

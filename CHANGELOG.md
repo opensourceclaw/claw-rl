@@ -14,7 +14,7 @@
 
 ### Fixed
 
-- **Non-ASCII tasks keep their own rule keys (#26)** — `RuleEngine._taskKey()` lowercased the task and replaced everything outside `[a-z0-9]` with `_`, so unrelated CJK tasks of the same length (e.g. `部署到生产环境` and `发布到测试环境`) shared one key and updated each other's rules. Keys are now the first 16 hex characters of a SHA-256 over `task.trim().toLowerCase().slice(0, 80)`, so distinct tasks stay distinct for every script and punctuation (`Fix C++ build` ≠ `Fix C# build`) while case-only variants still share a key. Slug normalisation cannot be injective; hashing avoids the collision the `[^\p{L}\p{N}]+ → "_"` fold reintroduced. The persistent rule store is bumped from `version: 2` to `version: 3`; a v2 store is reset once on load — old ASCII-only keys cannot be reliably re-derived — and the reset is written back to disk immediately.
+- **Non-ASCII tasks keep their own rule keys (#26)** — `RuleEngine._taskKey()` lowercased the task and replaced everything outside `[a-z0-9]` with `_`, so unrelated CJK tasks of the same length (e.g. `Deploy to production` and `Publish to test environment`) shared one key and updated each other's rules. Keys are now the first 16 hex characters of a SHA-256 over `task.trim().toLowerCase().slice(0, 80)`, so distinct tasks stay distinct for every script and punctuation (`Fix C++ build` ≠ `Fix C# build`) while case-only variants still share a key. Slug normalisation cannot be injective; hashing avoids the collision the `[^\p{L}\p{N}]+ → "_"` fold reintroduced. The persistent rule store is bumped from `version: 2` to `version: 3`; a v2 store is reset once on load — old ASCII-only keys cannot be reliably re-derived — and the reset is written back to disk immediately.
 
 ## [6.8.1] - 2026-12-02
 
@@ -43,7 +43,7 @@
 
 ### Added
 
-- **pi agent adapter** (`pi_plugin/`): tools wrapped as pi `AgentTool` definitions（TypeBox schema），`package.json` exports `./pi`，`tsconfig.pi.json` 隔离类型检查。依赖 `@earendil-works/pi-agent-core >= 0.84.2`（peer），`@sinclair/typebox`。
+- **pi agent adapter** (`pi_plugin/`): tools wrapped as pi `AgentTool` definitions (TypeBox schema), `package.json` exports `./pi`, `tsconfig.pi.json` isolates type checking. Depends on `@earendil-works/pi-agent-core >= 0.84.2` (peer), `@sinclair/typebox`.
 
 # Changelog
 
