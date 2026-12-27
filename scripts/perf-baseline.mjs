@@ -43,7 +43,7 @@ function runNode(code, cwd = ROOT) {
 
 // Compile openclaw_plugin/index.ts (not in tsconfig include) into .perf-tmp/.
 // Repo package.json is "type": "module", so CJS require() of anything under
-// ROOT (incl. via symlink) gets treated as ESM and fails; claw_rl_plugin
+// ROOT (incl. via symlink) gets treated as ESM and fails; openclaw_plugin
 // imports "../dist/*.js", so dist/ is copied into the outDir, which has its
 // own "type": "commonjs" override.
 const OUT = path.join(ROOT, ".perf-tmp");

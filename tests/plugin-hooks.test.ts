@@ -14,7 +14,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import plugin, { __resetForTests } from "../claw_rl_plugin/index";
+import plugin, { __resetForTests } from "../openclaw_plugin/index";
 
 interface HookFn {
   (event: unknown, ctx?: unknown): Promise<void> | void;

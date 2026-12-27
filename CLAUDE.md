@@ -13,7 +13,7 @@ claw-rl is a **Self-Improvement System** for AI agents. It learns from user feed
 pytest tests/ -v --cov=src/claw_rl
 
 # Plugin integration tests
-cd claw_rl_plugin
+cd openclaw_plugin
 node test/test_integration.js
 ```
 
