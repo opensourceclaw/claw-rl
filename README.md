@@ -30,7 +30,7 @@ claw-rl consumes the family's canonical evaluation contract: its verdict dialect
 | **Capability Layer** (v6.1.0) | `rl-train` / `rl-evaluate` / `rl-reward` / `policy-optimize` capabilities for OpenClaw Runtime |
 | **LLM PRM Judge** | Process-reward-model judging over trajectories (`llm_prm_judge.ts`) |
 | **Rich Strategy Surface** | MAB · self-play · continual learning · multitask · Pareto · meta-learning · ethics/values · skill library (`src/` feature map) |
-| **Dual Plugin Surfaces** | OpenClaw plugin (`claw_rl_plugin/`, tools: `rl_learning_status` / `rl_get_learned_rules` / `rl_apply_policy`) + pi agent adapter (since v6.5.0) |
+| **Dual Plugin Surfaces** | OpenClaw plugin (`openclaw_plugin/`, tools: `rl_learning_status` / `rl_get_learned_rules` / `rl_apply_policy`) + pi agent adapter (since v6.5.0) |
 | **Local-First** | Learning happens on the host — no training cloud, no data exfiltration |
 
 ### Why claw-rl?
@@ -114,11 +114,11 @@ npm install
 npm run build
 ```
 
-> The OpenClaw plugin entry (`claw_rl_plugin/`) resolves against the built `dist/` — run the build before wiring the plugin.
+> The OpenClaw plugin entry (`openclaw_plugin/`) resolves against the built `dist/` — run the build before wiring the plugin.
 
 ### As OpenClaw Plugin
 
-The plugin **id** is `claw-rl` (kind `rl`), entry `./claw_rl_plugin/index.ts`, `activation.onStartup: true` — the `rl_learning_status` / `rl_get_learned_rules` / `rl_apply_policy` tools register automatically at gateway startup.
+The plugin **id** is `claw-rl` (kind `rl`), entry `./openclaw_plugin/index.ts`, `activation.onStartup: true` — the `rl_learning_status` / `rl_get_learned_rules` / `rl_apply_policy` tools register automatically at gateway startup.
 
 claw-rl is a **standalone (slot-less) plugin**: slot keys (`plugins.slots.`) only exist for `memory` (claw-mem) and `contextEngine` (claw-ctx). Reinforcement learning has no runtime slot, so claw-rl is enabled by id — the sanctioned enable path is the plugin CLI:
 
