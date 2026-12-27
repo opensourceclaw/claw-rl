@@ -7,7 +7,7 @@
 *Local-First Self-Improvement · Pattern Recognition · Gated Policy Optimization*
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Version](https://img.shields.io/badge/Version-6.8.2-blue.svg)](https://github.com/opensourceclaw/claw-rl/releases)
+[![Version](https://img.shields.io/badge/Version-6.8.3-blue.svg)](https://github.com/opensourceclaw/claw-rl/releases)
 [![CI](https://github.com/opensourceclaw/claw-rl/actions/workflows/ci.yml/badge.svg)](https://github.com/opensourceclaw/claw-rl/actions/workflows/ci.yml)
 
 </div>
@@ -81,7 +81,11 @@ Prompt self-tuning approximates *learning* with extra words; claw-rl implements 
 
 | Version | Date | Theme | Status |
 |---------|------|-------|--------|
-| v6.7.0 | — | manifest-current (SignalDeriver surface referenced by claw-eva's contractRiskScore integration; CHANGELOG entry pending) | Current |
+| v6.8.3 | 2026-12-13 | claw-rl loads from its compiled entry (#27) | Current |
+| v6.8.2 | 2026-12-04 | Non-ASCII tasks keep their own rule keys (#26) |  |
+| v6.8.1 | 2026-12-02 | Learned rules survive restarts (#22) |  |
+| v6.8.0 | 2026-11-30 | reload.turnHandover (#20) |  |
+| v6.7.0 | — | manifest-current (SignalDeriver surface referenced by claw-eva's contractRiskScore integration; CHANGELOG entry pending) | |
 | v6.6.0 | — | manifest-current (SignalDeriver referenced by claw-eva contract docs; CHANGELOG entry pending) | |
 | v6.5.0 | 2026-08-22 | pi agent adapter (`pi_plugin/`) | |
 | v6.4.0 | 2026-08-13 | Pattern recognition (temporal/behavioral/contextual/anomaly) + value learning | |
