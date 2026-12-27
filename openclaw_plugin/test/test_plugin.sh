@@ -7,7 +7,7 @@ echo ""
 
 # 1. 检查 TypeScript 编译
 echo "1. 检查 TypeScript 编译..."
-cd /Users/liantian/workspace/osprojects/claw-rl/claw_rl_plugin
+cd /Users/liantian/workspace/osprojects/claw-rl/openclaw_plugin
 npm run build 2>&1
 if [ $? -eq 0 ]; then
     echo "   ✅ TypeScript 编译成功"
@@ -32,7 +32,7 @@ echo ""
 
 # 3. 测试 JSON-RPC 通信
 echo "3. 测试 JSON-RPC 通信..."
-cd /Users/liantian/workspace/osprojects/claw-rl/claw_rl_plugin
+cd /Users/liantian/workspace/osprojects/claw-rl/openclaw_plugin
 node test/test_integration.js 2>&1 | head -50
 if [ $? -eq 0 ]; then
     echo "   ✅ JSON-RPC 通信测试通过"
@@ -43,7 +43,7 @@ echo ""
 
 # 4. 检查 Plugin 元数据
 echo "4. 检查 Plugin 元数据..."
-PLUGIN_JSON="/Users/liantian/workspace/osprojects/claw-rl/claw_rl_plugin/openclaw.plugin.json"
+PLUGIN_JSON="/Users/liantian/workspace/osprojects/claw-rl/openclaw_plugin/openclaw.plugin.json"
 if [ -f "$PLUGIN_JSON" ]; then
     echo "   Plugin ID: $(grep -o '"id"[^,]*' $PLUGIN_JSON | cut -d'"' -f4)"
     echo "   Plugin Kind: $(grep -o '"kind"[^,]*' $PLUGIN_JSON | cut -d'"' -f4)"
@@ -55,7 +55,7 @@ echo ""
 
 # 5. 检查编译后的文件
 echo "5. 检查编译后的文件..."
-DIST_FILE="/Users/liantian/workspace/osprojects/claw-rl/claw_rl_plugin/dist/index.js"
+DIST_FILE="/Users/liantian/workspace/osprojects/claw-rl/openclaw_plugin/dist/index.js"
 if [ -f "$DIST_FILE" ]; then
     echo "   文件大小: $(ls -lh $DIST_FILE | awk '{print $5}')"
     echo "   最后修改: $(ls -l $DIST_FILE | awk '{print $6, $7, $8}')"

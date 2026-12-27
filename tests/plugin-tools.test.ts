@@ -2,7 +2,7 @@
  * claw-rl — openclaw tool registration tests (v1-TOOLS, modern registerTools interface)
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import { registerTools, __resetForTests } from "../claw_rl_plugin/index";
+import { registerTools, __resetForTests } from "../openclaw_plugin/index";
 
 interface RegisteredTool {
   name: string;

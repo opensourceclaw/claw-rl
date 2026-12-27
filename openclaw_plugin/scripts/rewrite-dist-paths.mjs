@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The plugin compiles from claw_rl_plugin/index.ts to claw_rl_plugin/dist/index.js.
+// The plugin compiles from openclaw_plugin/index.ts to openclaw_plugin/dist/index.js.
 // Imports of the repo-root build (`../dist/...` from source) must become
 // `../../dist/...` in the emitted tree. Portable replacement for the previous
 // GNU/BSD-incompatible `sed -i ''` build step.
