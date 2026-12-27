@@ -1,228 +1,228 @@
 ---
 name: claw-rl
-description: OpenClaw-RL 自我改进核心系统.从用户对话中自动提取学习信号,实现 Binary RL 评估学习和 OPD 指令学习,支持会话前记忆注入和预检查清单.
+description: OpenClaw-RL self-improvement core system. Automatically extracts learning signals from user conversations, implementing Binary RL evaluation learning and OPD instruction learning, with pre-session memory injection and pre-flight checklists.
 
 metadata: {"clawdbot":{"emoji":"🧠","requires":{"bins":["bash"]},"primaryEnv":"CLAWRL_ENABLED"}}
 ---
 
-# claw-rl - OpenClaw 自我改进核心系统
+# claw-rl - OpenClaw Self-Improvement Core System
 
-基于 OpenClaw-RL 论文实现的自我改进能力,让 Friday 从每次对话中学习.
+Self-improvement capabilities implemented based on the OpenClaw-RL paper, letting Friday learn from every conversation.
 
 ---
 
-## 🚀 快速开始
+## 🚀 Quick Start
 
-### 启用 claw-rl
+### Enable claw-rl
 
 ```bash
-# 设置环境变量启用
+# Set the environment variable to enable
 export CLAWRL_ENABLED=1
 
-# 或在 OpenClaw 配置中添加
+# Or add it to the OpenClaw config
 clawrl.enabled: true
 ```
 
 ---
 
-## 🔧 核心功能
+## 🔧 Core Features
 
-### 1. 会话前记忆注入
+### 1. Pre-Session Memory Injection
 
-每次会话前自动注入相关记忆:
-- 📜 Friday 宪法核心原则
-- 📁 工作目录配置
-- 📚 相关学习条目
+Automatically inject relevant memories before each session:
+- 📜 Friday Constitution core principles
+- 📁 Working directory configuration
+- 📚 Relevant learning entries
 
 ```bash
-# 手动触发记忆注入
+# Manually trigger memory injection
 node {baseDir}/scripts/memory_retrieval.sh auto file
 ```
 
-### 2. 预检查清单
+### 2. Pre-Flight Checklist
 
-特定操作前强制执行预检查:
-- 文件操作 → 检查目录分工
-- 技能使用 → 检查技能是否存在
-- 外部操作 → 检查授权
+Enforce pre-checks before specific operations:
+- File operations → Check directory assignments
+- Skill usage → Check whether the skill exists
+- External operations → Check authorization
 
 ```bash
-# 文件操作预检查
-node {baseDir}/scripts/pre_flight_check.sh file_write <路径>
+# File operation pre-check
+node {baseDir}/scripts/pre_flight_check.sh file_write <path>
 ```
 
-### 3. Binary RL(评估信号学习)
+### 3. Binary RL (Evaluation Signal Learning)
 
-从用户反馈中自动判断满意度:
-- 满意 (+1): "谢谢","很好",继续追问
-- 不满意 (-1): "不对","错了","应该"
-- 中性 (0): 无明显信号
+Automatically infer satisfaction from user feedback:
+- Satisfied (+1): "thanks", "great", follow-up questions
+- Dissatisfied (-1): "wrong", "incorrect", "should"
+- Neutral (0): no clear signal
 
 ```bash
-# 评估用户反馈
-node {baseDir}/scripts/prm_judge.sh rule "谢谢,很好" "创建了文件"
+# Evaluate user feedback
+node {baseDir}/scripts/prm_judge.sh rule "thanks, great" "created the file"
 ```
 
-### 4. OPD(指令信号学习)
+### 4. OPD (Instruction Signal Learning)
 
-从用户纠正中提取改进方向:
-- "应该 X" → "操作前 X"
-- "不要 Y" → "避免 Y"
-- "先 X 再 Y" → "顺序:先 X 再 Y"
+Extract improvement directions from user corrections:
+- "should X" → "X before the operation"
+- "don't Y" → "avoid Y"
+- "X first, then Y" → "order: X first, then Y"
 
 ```bash
-# 提取 Hint
-node {baseDir}/scripts/hint_extractor.sh extract "应该先检查文件"
+# Extract a Hint
+node {baseDir}/scripts/hint_extractor.sh extract "should check the file first"
 ```
 
-### 5. 后台训练循环
+### 5. Background Training Loop
 
-定期处理学习信号,更新记忆:
-- 检查新奖励记录
-- 检查新 Hint 记录
-- 负面奖励累积触发学习
+Periodically process learning signals and update memory:
+- Check for new reward records
+- Check for new Hint records
+- Accumulated negative rewards trigger learning
 
 ```bash
-# 后台监控(每 5 分钟)
+# Background monitoring (every 5 minutes)
 node {baseDir}/scripts/training_loop.sh daemon 300
 ```
 
 ---
 
-## 📋 使用示例
+## 📋 Usage Examples
 
-### 示例 1: 文件操作场景
-
-```
-用户:帮我创建一个文件
-
-[系统自动注入]
-📜 Friday 宪法 - 核心原则
-  ### 2️⃣ 文件操作
-  - /Users/liantian/workspace/ → 日常项目
-  - ~/.openclaw/workspace/ → 系统配置
-
-Friday:好的,这是什么类型的文件?
-- 如果是日常项目文档 → /Users/liantian/workspace/
-- 如果是 OpenClaw 配置 → ~/.openclaw/workspace/
-```
-
-### 示例 2: 用户纠正后的学习
+### Example 1: File Operation Scenario
 
 ```
-1. Friday 创建文件到错误目录
-2. 用户:不对,应该放到 ~/.openclaw/workspace/
+User: Help me create a file
 
-3. 自动触发学习:
-   - PRM Judge: 奖励 = -1
-   - OPD Hint: "操作前确认目录为~/.openclaw/workspace/"
-   - 记录到奖励文件
-   - 累积负面奖励触发学习条目生成
+[Automatic system injection]
+📜 Friday Constitution - Core Principles
+  ### 2️⃣ File Operations
+  - /Users/liantian/workspace/ → Everyday projects
+  - ~/.openclaw/workspace/ → System configuration
 
-4. 下次会话前:
-   - 自动注入相关学习条目
-   - 预防重复错误
+Friday: Sure, what type of file is this?
+- If it's an everyday project document → /Users/liantian/workspace/
+- If it's OpenClaw configuration → ~/.openclaw/workspace/
+```
+
+### Example 2: Learning After a User Correction
+
+```
+1. Friday creates a file in the wrong directory
+2. User: Wrong, it should go in ~/.openclaw/workspace/
+
+3. Learning is triggered automatically:
+   - PRM Judge: reward = -1
+   - OPD Hint: "Confirm the directory is ~/.openclaw/workspace/ before the operation"
+   - Recorded to the reward file
+   - Accumulated negative rewards trigger learning entry generation
+
+4. Before the next session:
+   - Automatically inject relevant learning entries
+   - Prevent repeating the mistake
 ```
 
 ---
 
-## 📊 工作流程
+## 📊 Workflow
 
 ```
-用户输入 → Friday 生成回复 → 用户回复 (next-state)
+User input → Friday generates reply → User reply (next-state)
                                     ↓
                     ┌───────────────┴───────────┐
                     ↓                           ↓
            ┌──────────────┐           ┌──────────────┐
            │  Binary RL   │           │     OPD      │
-           │  (评估信号)  │           │  (指令信号)  │
+           │ (eval signal)│           │(instr signal)│
            │              │           │              │
            │ PRM Judge    │           │ Hint Extract │
-           │ → r∈{+1,-1,0}│           │ → 文本提示   │
+           │ → r∈{+1,-1,0}│           │ → text hint  │
            └──────┬───────┘           └──────┬───────┘
                   ↓                          ↓
            ┌──────────────┐          ┌──────────────┐
-           │ 奖励记录     │          │ 增强上下文   │
+           │Reward record │          │Augmt context │
            │ .rewards/    │          │ .hints/      │
            └──────┬───────┘          └──────┬───────┘
                   ↓                          ↓
                   └───────────┬─────────────┘
                               ↓
                      ┌──────────────┐
-                     │  记忆更新    │
+                     │Memory update │
                      │ .learnings/  │
                      └──────────────┘
 ```
 
 ---
 
-## 🛠️ 脚本说明
+## 🛠️ Script Reference
 
-| 脚本 | 功能 | 用法 |
+| Script | Function | Usage |
 |------|------|------|
-| `memory_retrieval.sh` | 记忆检索注入 | `auto <场景>` |
-| `pre_flight_check.sh` | 预检查清单 | `file_write <路径>` |
-| `prm_judge.sh` | PRM 奖励判断 | `rule <回复> <动作>` |
-| `reward_collector.sh` | 奖励收集 | `summary / check` |
-| `hint_extractor.sh` | Hint 提取 | `extract <反馈>` |
-| `training_loop.sh` | 训练循环 | `run / daemon` |
+| `memory_retrieval.sh` | Memory retrieval injection | `auto <scenario>` |
+| `pre_flight_check.sh` | Pre-flight checklist | `file_write <path>` |
+| `prm_judge.sh` | PRM reward judgment | `rule <reply> <action>` |
+| `reward_collector.sh` | Reward collection | `summary / check` |
+| `hint_extractor.sh` | Hint extraction | `extract <feedback>` |
+| `training_loop.sh` | Training loop | `run / daemon` |
 
 ---
 
-## 📝 配置选项
+## 📝 Configuration Options
 
-| 配置项 | 默认值 | 说明 |
+| Option | Default | Description |
 |--------|-------|------|
-| `clawrl.enabled` | false | 是否启用 claw-rl |
-| `clawrl.memory_inject` | true | 会话前记忆注入 |
-| `clawrl.pre_flight_check` | true | 预检查清单 |
-| `clawrl.binary_rl` | true | Binary RL 学习 |
-| `clawrl.opd` | true | OPD 指令学习 |
-| `clawrl.training_interval` | 300 | 训练循环间隔 (秒) |
+| `clawrl.enabled` | false | Whether to enable claw-rl |
+| `clawrl.memory_inject` | true | Memory injection before session |
+| `clawrl.pre_flight_check` | true | Pre-flight checklist |
+| `clawrl.binary_rl` | true | Binary RL learning |
+| `clawrl.opd` | true | OPD instruction learning |
+| `clawrl.training_interval` | 300 | Training loop interval (seconds) |
 
 ---
 
-## 📈 效果对比
+## 📈 Results Comparison
 
-| 场景 | 无 claw-rl | 启用 claw-rl |
+| Scenario | Without claw-rl | With claw-rl enabled |
 |------|-----------|-------------|
-| 文件目录错误 | 可能重复犯 | 自动注入规则 + 学习更新 |
-| 忘记已有技能 | 无法追踪 | 技能列表强制注入 |
-| 用户纠正 | 事后记录 | 自动提取 Hint+ 奖励更新 |
-| 隐性反馈 | 无法识别 | PRM 自动判断满意/不满意 |
+| Wrong file directory | May repeat the mistake | Auto-injects rules + learns updates |
+| Forgetting existing skills | Cannot track | Skill list force-injected |
+| User corrections | Logged after the fact | Auto-extracts hints + reward updates |
+| Implicit feedback | Cannot recognize | PRM auto-judges satisfied/dissatisfied |
 
 ---
 
-## 🔍 调试命令
+## 🔍 Debug Commands
 
 ```bash
-# 查看今日奖励统计
+# View today's reward statistics
 node {baseDir}/scripts/reward_collector.sh summary
 
-# 检查学习触发条件
+# Check learning trigger conditions
 node {baseDir}/scripts/reward_collector.sh check
 
-# 注入 Hint 到上下文
+# Inject hints into context
 node {baseDir}/scripts/hint_extractor.sh inject
 
-# 生成训练报告
+# Generate training report
 node {baseDir}/scripts/training_loop.sh report
 
-# 运行综合测试
+# Run comprehensive tests
 node {baseDir}/scripts/test_all.sh
 ```
 
 ---
 
-## 📚 相关文档
+## 📚 Related Documents
 
-- [Phase 1 设计文档](MEMORY_ENHANCEMENT.md)
-- [Phase 2 设计文档](PHASE2_DESIGN.md)
-- [Friday 宪法](FRIDAY_CONSTITUTION.md)
-- [OpenClaw-RL 论文](https://arxiv.org/abs/2603.10165)
+- [Phase 1 Design Document](MEMORY_ENHANCEMENT.md)
+- [Phase 2 Design Document](PHASE2_DESIGN.md)
+- [Friday Constitution](FRIDAY_CONSTITUTION.md)
+- [OpenClaw-RL Paper](https://arxiv.org/abs/2603.10165)
 
 ---
 
-**版本:** 1.0  
-**创建时间:** 2026-03-17  
-**作者:** Friday + Peter
+**Version:** 1.0  
+**Created:** 2026-03-17  
+**Authors:** Friday + Peter
