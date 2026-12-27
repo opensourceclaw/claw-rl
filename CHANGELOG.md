@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Removed
+
+- Archived Python sources removed (`archive/py-zombie-tests/`, `archive/py-scripts/`, `archive/skill-scripts/`, `archive/pyproject.toml`, `archive/requirements.txt`, `requirements-dev.txt`). The repo is 100% TypeScript — GitHub language stats no longer count Python (they still pointed at the archived files).
+
 ## [6.8.3] - 2026-12-13
 
 ### Changed

@@ -16,7 +16,7 @@
 
 ## Project Overview
 
-claw-rl is the family's **reinforcement learning core** (Local-First) — the largest claw-* component (166 source files, 69 test files): reward modeling, learned rules, pattern recognition, value learning, self-play, multi-armed bandits, continual learning, ethics/values layers, and gated policy optimization. Fully TypeScript since v6.0.0 (complete Python migration).
+claw-rl is the family's **reinforcement learning core** (Local-First) — the largest claw-* component (166 source files, 69 test files): reward modeling, learned rules, pattern recognition, value learning, self-play, multi-armed bandits, continual learning, ethics/values layers, and gated policy optimization. Fully TypeScript since v6.0.0 (complete Python migration — no Python files remain in the repo).
 
 claw-rl consumes the family's canonical evaluation contract: its verdict dialect (`good / neutral / bad`) maps into the claw-eva-owned `EvaluationResult` (`good→pass / neutral→neutral / bad→fail`, raw verdict preserved verbatim in `sourceVerdict`), and eva's `contractRiskScore` feeds rl's forward synthesis (`rPrecision = w·diff + (1−w)·contractRisk`) — the two components are schema- and formula-locked across repos.
 
